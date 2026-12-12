@@ -1,0 +1,33 @@
+name: Build
+
+# Runs on every pull request to main (and on main itself) so a broken build
+# is caught before it's merged and pulled onto the server.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check and compile
+        run: npm run build
+
+      - name: Build Docker image
+        run: docker build -t guild-sync:ci .
