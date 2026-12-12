@@ -1,5 +1,5 @@
 import { config, rankName } from '../config.js';
-import { crestUrl } from '../crest.js';
+import { crestUrl, hasOfficialCrest } from '../crest.js';
 import type { Character } from '../blizzard.js';
 import type { LinkRow } from '../db.js';
 
@@ -52,6 +52,7 @@ function layout(title: string, body: string): string {
   main { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
   header.top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:28px; }
   header.top .sub { margin:0; }
+  .crest { flex:none; width:80px; height:auto; margin-top:-6px; }
   .tabard { flex:none; margin-top:4px; width:72px; height:auto; border-radius:10px; border:1px solid var(--line); }
   h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; color: var(--gold); letter-spacing: .01em; }
   .sub { color: var(--muted); margin: 0 0 28px; }
@@ -88,7 +89,11 @@ function layout(title: string, body: string): string {
     <h1>${esc(config.guild.name)}</h1>
     <p class="sub">Link your WoW: Forever character to get your guild roles on Discord.</p>
   </div>
-  <img class="tabard" src="${crestUrl()}" width="72" height="72" alt="${esc(config.guild.name)} guild tabard">
+  ${
+    hasOfficialCrest()
+      ? `<img class="crest" src="${crestUrl()}" width="80" height="96" alt="${esc(config.guild.name)} guild crest">`
+      : `<img class="tabard" src="${crestUrl()}" width="72" height="69" alt="${esc(config.guild.name)} guild tabard">`
+  }
 </header>
 ${body}
 ${SAFETY_FOOTER}
