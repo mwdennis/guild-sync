@@ -27,7 +27,7 @@ The bot handles this in three tiers, picking the best one that answers:
 2. **Only the character profile is live** → membership is confirmed and the member role is granted. Rank waits for an officer.
 3. **Neither is live** → the link is saved as *pending*. An officer runs `/verify @user rank:` in Discord.
 
-Nothing needs to change when Blizzard turns the endpoints on: the next sync picks them up. To check, run `npm run probe` (or `docker compose exec guild-sync node dist/probe.js`). Pass a Forever character as `-- name-surname` (e.g. `-- peyter-elder`) to also test that character's profile and see which guild it reports.
+Nothing needs to change when Blizzard turns the endpoints on: the next sync picks them up. To check, run `npm run probe` (or `docker compose exec guild-sync node dist/probe.js`). Pass a Forever character as `-- name-surname` (e.g. `-- peyter-elder`) to also test that character's profile and see which guild it reports. The probe also checks guild crest (tabard) data: when the guild endpoint answers, it prints the guild's emblem, border and colours with links to Blizzard's official images. Add `emblem=<id>` to preview a single emblem from the catalogue.
 
 If Blizzard has a brief outage, members keep their roles. Only a definitive "not in guild" answer removes roles.
 
