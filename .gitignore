@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/
+
+# secrets and local config: never commit these
+.env
+*.env
+config.json

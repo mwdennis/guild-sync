@@ -29,7 +29,7 @@ export interface AppConfig {
 
 function requireEnv(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`Missing required environment variable ${name} (see .env.example)`);
+  if (!value) throw new Error(`Missing required environment variable ${name} (see guild-sync.env.example)`);
   return value;
 }
 
