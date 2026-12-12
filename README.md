@@ -52,8 +52,8 @@ If Blizzard has a brief outage, members keep their roles. Only a definitive "not
 ### 3. Configure
 
 ```bash
-cp .env.example .env               # secrets and URLs
-cp config.example.json config.json # guild, rank → role mapping
+cp guild-sync.env.example guild-sync.env   # secrets and URLs (git-ignored)
+cp config.example.json config.json         # guild, rank → role mapping (git-ignored)
 ```
 
 To get Discord IDs, turn on **User Settings → Advanced → Developer Mode**, then right-click a server, role or channel and choose **Copy ID**.
@@ -97,7 +97,14 @@ npm start
 
 Slash commands register on your server automatically at startup. Restart after editing `ranks` so `/verify` shows the new choices.
 
-**HTTPS:** Battle.net requires HTTPS redirect URLs (except `localhost`). Put Caddy, nginx or a Cloudflare Tunnel in front of port 3000, and set `BASE_URL` to the public `https://` address.
+**HTTPS:** Battle.net requires HTTPS redirect URLs (except `localhost`), so the app sits behind a reverse proxy. `docker-compose.yml` publishes no ports. Instead it joins an external Docker network called `proxy`, where the Caddy container reaches it as `guild-sync:3000`. Create the network once with `docker network create proxy`, attach Caddy to it, and set `BASE_URL` to the public `https://` address.
+
+### Updating
+
+```bash
+git pull
+docker compose up -d --build
+```
 
 ## Discord commands
 

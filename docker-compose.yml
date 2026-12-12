@@ -2,15 +2,23 @@ services:
   guild-sync:
     build: .
     restart: unless-stopped
-    env_file: .env
+    env_file: guild-sync.env
     environment:
       DATABASE_PATH: /data/guild-sync.db
       CONFIG_PATH: /config/config.json
     volumes:
       - ./config.json:/config/config.json:ro
       - guild-sync-data:/data
-    ports:
-      - "3000:3000"   # put a reverse proxy with HTTPS (Caddy, nginx, Cloudflare Tunnel) in front of this
+    networks:
+      default:
+      proxy:
+        aliases:
+          - guild-sync
+    # no "ports:" here: only Caddy can reach the app
+
+networks:
+  proxy:
+    external: true
 
 volumes:
   guild-sync-data:

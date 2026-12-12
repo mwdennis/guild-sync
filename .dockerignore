@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+.git
+
+# secrets and local config: keep them out of the build context
+.env
+*.env
+*.env.example
+config.json
