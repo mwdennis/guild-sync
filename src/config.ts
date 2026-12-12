@@ -25,6 +25,8 @@ export interface AppConfig {
   /** "exact": only the role for your rank. "cumulative": your rank's role plus every lower rank's role. */
   rankRoleMode: 'exact' | 'cumulative';
   sync: { intervalMinutes: number; removeRolesWhenNotInGuild: boolean };
+  /** Website look. backgroundUrl: page background art ("" for a plain dark background). */
+  site: { backgroundUrl: string };
 }
 
 function requireEnv(name: string): string {
@@ -46,6 +48,10 @@ export const env = {
   configPath: process.env.CONFIG_PATH ?? './config.json',
 };
 
+/** Night-forest art from Blizzard's WoW: Forever page (no logo or text on it). */
+const DEFAULT_BACKGROUND =
+  'https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt27ce9eca34bd523d/6af6726b852eba08908435f7/masthead-art-md.jpg';
+
 function loadConfig(): AppConfig {
   const file = path.resolve(env.configPath);
   if (!fs.existsSync(file)) {
@@ -61,6 +67,8 @@ function loadConfig(): AppConfig {
   raw.discord.officerRoleIds ??= [];
   raw.rankRoleMode ??= 'exact';
   raw.sync ??= { intervalMinutes: 360, removeRolesWhenNotInGuild: true };
+  raw.site ??= { backgroundUrl: DEFAULT_BACKGROUND };
+  raw.site.backgroundUrl ??= DEFAULT_BACKGROUND;
 
   const seen = new Set<number>();
   for (const r of raw.ranks) {

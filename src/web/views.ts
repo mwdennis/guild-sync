@@ -1,4 +1,5 @@
 import { config, rankName } from '../config.js';
+import { backgroundUrl } from '../background.js';
 import { crestUrl, hasOfficialCrest } from '../crest.js';
 import type { Character } from '../blizzard.js';
 import type { LinkRow } from '../db.js';
@@ -49,6 +50,12 @@ function layout(title: string, body: string): string {
   :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0ab; --gold:#e3b04b; --ok:#4cc38a; --warn:#e3a33b; --bad:#e5534b; }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  body.art { min-height:100vh; background-color:var(--bg);
+    background-image: linear-gradient(180deg, rgba(15,17,21,.55) 0%, rgba(15,17,21,.80) 45%, rgba(15,17,21,.94) 100%), var(--art);
+    background-size: cover; background-position: center 30%; background-attachment: fixed; }
+  body.art h1 { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  body.art .sub { color:#c4c8cf; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  body.art .card { background: rgba(24,27,34,.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   main { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
   header.top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:28px; }
   header.top .sub { margin:0; }
@@ -83,7 +90,10 @@ function layout(title: string, body: string): string {
   footer.safety a { color: var(--gold); }
 </style>
 </head>
-<body><main>
+${(() => {
+  const art = backgroundUrl();
+  return art ? `<body class="art" style="--art:url('${art}')"><main>` : '<body><main>';
+})()}
 <header class="top">
   <div>
     <h1>${esc(config.guild.name)}</h1>

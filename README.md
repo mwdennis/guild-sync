@@ -32,6 +32,10 @@ Nothing needs to change when Blizzard turns the endpoints on: the next sync pick
 
 If Blizzard has a brief outage, members keep their roles. Only a definitive "not in guild" answer removes roles.
 
+### Page background
+
+The page background is the night-forest art from Blizzard's [WoW: Forever page](https://worldofwarcraft.blizzard.com/en-us/forever), set by `site.backgroundUrl` in `config.json`. The app downloads it once at startup into the data folder (`/data/background.img`) and serves it itself, with a dark gradient over it so text stays readable. Change the URL to use different art (it re-downloads on the next restart), or set it to `""` for a plain dark background. Blizzard owns the artwork; it's used here for a non-commercial guild site.
+
 ### Guild crest
 
 The header and browser-tab icon show the guild's official crest as a hanging banner, built the way Blizzard's armory did it. On each full sync the app reads the crest (emblem, border and colours) from the guild endpoint, saves Blizzard's tabard pieces (background, shadow, border, emblem, highlights and hooks) in the data folder (`/data/crest/`), and stacks them with the background, border and emblem tinted in the guild's colours. If an officer changes the tabard in-game, the site picks it up at the next sync. Until the first successful sync, or if Blizzard can't be reached, it shows `public/tabard.png` instead.

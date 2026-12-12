@@ -32,5 +32,9 @@
   "sync": {
     "intervalMinutes": 360,
     "removeRolesWhenNotInGuild": true
+  },
+
+  "site": {
+    "backgroundUrl": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt27ce9eca34bd523d/6af6726b852eba08908435f7/masthead-art-md.jpg"
   }
 }
