@@ -11,6 +11,31 @@ const CLASS_COLORS: Record<string, string> = {
   Warlock: '#8788EE', Warrior: '#C69B6D',
 };
 
+// Shown on every page. Members asked whether linking accounts is safe, so this says
+// plainly what the site receives and links to Discord's and Blizzard's own pages.
+// Keep it in step with the OAuth scopes in server.ts and blizzard.ts.
+const SAFETY_FOOTER = `<footer class="safety">
+  <h2>Is linking my accounts safe?</h2>
+  <p style="margin:0">You sign in on Discord's and Blizzard's own pages, not this one. This site never sees your password, and each sign-in only asks for the minimum it needs.</p>
+  <h3>What this site receives</h3>
+  <ul>
+    <li><b>Discord</b> (permission: <code>identify</code>): your Discord user ID, username and avatar. Not your email, your servers, your friends or your messages.</li>
+    <li><b>Battle.net</b> (permissions: <code>openid</code>, <code>wow.profile</code>): your Battle.net account ID, BattleTag and WoW character list. Nothing about payments, your email or your other games.</li>
+    <li>The sign-in tokens are used once and thrown away. We keep only your Discord ID and name, BattleTag, and the character you picked. <b>Unlink</b> deletes that record.</li>
+  </ul>
+  <h3>Remove access any time</h3>
+  <ul>
+    <li>Discord: <b>User Settings → Authorized Apps → Deauthorize</b>.</li>
+    <li>Battle.net: <a href="https://account.battle.net/connections" rel="noopener" target="_blank">account.battle.net → Connections</a> → Authorized Applications.</li>
+  </ul>
+  <h3>Official articles</h3>
+  <ul>
+    <li><a href="https://support.blizzard.com/en/article/32228" rel="noopener" target="_blank">Blizzard Support: Log in with Blizzard</a> (how third-party sign-in works and how to revoke it)</li>
+    <li><a href="https://docs.discord.com/developers/topics/oauth2" rel="noopener" target="_blank">Discord: OAuth2 and permission scopes</a> (what each permission, including <code>identify</code>, allows)</li>
+    <li><a href="https://support.discord.com/hc/en-us/articles/7933951485975" rel="noopener" target="_blank">Discord Support: Visibility of Bot Data Access</a> (what our role bot can see in the server)</li>
+  </ul>
+</footer>`;
+
 function layout(title: string, body: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -44,12 +69,19 @@ function layout(title: string, body: string): string {
   .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
   .alert { border-left: 3px solid var(--warn); padding: 10px 14px; background: #221d12; border-radius: 6px; margin-bottom: 16px; }
   form { margin: 0; }
+  footer.safety { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+  footer.safety h2 { font-size: 1rem; color: var(--text); margin: 0 0 8px; }
+  footer.safety h3 { font-size: .9rem; color: var(--text); margin: 16px 0 4px; }
+  footer.safety ul { margin: 4px 0 0; padding-left: 20px; }
+  footer.safety li { margin: 2px 0; }
+  footer.safety a { color: var(--gold); }
 </style>
 </head>
 <body><main>
 <h1>${esc(config.guild.name)}</h1>
 <p class="sub">Link your WoW: Forever character to get your guild roles on Discord.</p>
 ${body}
+${SAFETY_FOOTER}
 </main></body></html>`;
 }
 
