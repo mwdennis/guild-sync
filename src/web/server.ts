@@ -6,6 +6,7 @@ import { env } from '../config.js';
 import { bnetAuthorizeUrl, exchangeBnetCode, getAccountCharacters, getBnetUser, type Character } from '../blizzard.js';
 import { getLink } from '../db.js';
 import { linkCharacter, unlink } from '../sync.js';
+import { crestSvg } from '../crest.js';
 import { charactersPage, homePage, resultPage } from './views.js';
 
 interface Session {
@@ -50,6 +51,15 @@ export function createServer(): express.Express {
   app.disable('x-powered-by');
   // Static assets (guild tabard etc.), served before the session so they set no cookies.
   app.use(express.static(path.resolve('public'), { maxAge: '7d' }));
+  app.get('/crest.svg', (_req, res) => {
+    const svg = crestSvg();
+    if (!svg) return res.redirect('/tabard.png');
+    res
+      .type('image/svg+xml')
+      .set('Cache-Control', 'public, max-age=604800, immutable') // URL carries a version, so it can be cached
+      .set('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'")
+      .send(svg);
+  });
   app.use(express.urlencoded({ extended: false }));
   app.use(
     cookieSession({

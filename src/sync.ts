@@ -1,3 +1,4 @@
+import { refreshCrest } from './crest.js';
 import { checkMembership, getGuildRoster, type Character, type MembershipResult } from './blizzard.js';
 import { config, rankName } from './config.js';
 import {
@@ -167,6 +168,7 @@ export async function resyncAll(): Promise<{ checked: number; changed: number; r
   if (running) return { checked: 0, changed: 0, rosterLive: false };
   running = true;
   try {
+    await refreshCrest();
     const roster = await getGuildRoster(true);
     let changed = 0;
     const links = allLinks();
