@@ -10,14 +10,15 @@ A full re-sync runs on a schedule, so promotions, demotions and people leaving t
 
 ## Blizzard API status for Forever (read this first)
 
-As of launch week (Nov 2026), community testing shows:
+As of December 2026 (checked with `npm run probe`), every endpoint the app uses is live:
 
 | What | Endpoint | Status |
 |---|---|---|
 | Your own characters | `/profile/user/wow` · `profile-forever-{region}` | ✅ works with a user token |
 | Game data | `static-forever-{region}` | ✅ works |
-| Single character profile (gives guild) | `/profile/wow/character/{name}-{surname}` | ❌ 404 so far |
-| Guild roster (gives rank) | `/data/wow/guild/{realm}/{guild}/roster` | ❌ not confirmed yet |
+| Single character profile (gives guild) | `/profile/wow/character/{name}-{surname}` | ✅ works |
+| Guild and roster (gives rank) | `/data/wow/guild/{guild}` and `/roster` | ✅ works |
+| Guild crest images | `/data/wow/media/guild-crest/{emblem,border}/{id}` | ✅ works |
 
 Blizzard hasn't documented the Forever namespace officially, so it's set in `config.json` (`blizzard.profileNamespace`). If they publish a different name, change that value and restart.
 
@@ -30,6 +31,10 @@ The bot handles this in three tiers, picking the best one that answers:
 Nothing needs to change when Blizzard turns the endpoints on: the next sync picks them up. To check, run `npm run probe` (or `docker compose exec guild-sync node dist/probe.js`). Pass a Forever character as `-- name-surname` (e.g. `-- peyter-elder`) to also test that character's profile and see which guild it reports. The probe also checks guild crest (tabard) data: when the guild endpoint answers, it prints the guild's emblem, border and colours with links to Blizzard's official images. Add `emblem=<id>` to preview a single emblem from the catalogue.
 
 If Blizzard has a brief outage, members keep their roles. Only a definitive "not in guild" answer removes roles.
+
+### Guild crest
+
+The header and browser-tab icon show the guild's official crest. On each full sync the app reads the crest (emblem, border and colours) from the guild endpoint, saves Blizzard's emblem and border images in the data folder (`/data/crest/`), and draws them in the guild's colours. If an officer changes the tabard in-game, the site picks it up at the next sync. Until the first successful sync, or if Blizzard can't be reached, it shows `public/tabard.png` instead.
 
 ## Setup
 

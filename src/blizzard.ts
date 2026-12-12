@@ -255,6 +255,49 @@ export async function getGuildRoster(force = false): Promise<ApiResult<Map<numbe
   return result;
 }
 
+// ---------- Guild crest (tabard) ----------
+
+export interface CrestPart {
+  id: number;
+  rgb: [number, number, number];
+  /** Absolute API link to the media document listing the image URL. */
+  mediaHref?: string;
+}
+export interface GuildCrest {
+  emblem: CrestPart;
+  border: CrestPart;
+  background: [number, number, number];
+}
+
+interface RawColor { rgba?: { r: number; g: number; b: number } }
+interface RawCrestPart { id: number; color?: RawColor; media?: { key?: { href?: string } } }
+interface GuildResponse {
+  crest?: { emblem?: RawCrestPart; border?: RawCrestPart; background?: { color?: RawColor } };
+}
+
+const rgb = (c?: RawColor): [number, number, number] => [c?.rgba?.r ?? 255, c?.rgba?.g ?? 255, c?.rgba?.b ?? 255];
+const part = (p: RawCrestPart): CrestPart => ({ id: p.id, rgb: rgb(p.color), mediaHref: p.media?.key?.href });
+
+/** The guild's crest from the guild endpoint, or null if Blizzard doesn't return one. */
+export async function getGuildCrest(): Promise<GuildCrest | null> {
+  const token = await getAppToken();
+  for (const roster of rosterCandidates()) {
+    const res = await apiGet<GuildResponse>(roster.replace(/\/roster$/, ''), token);
+    const c = res.ok ? res.data.crest : undefined;
+    if (c?.emblem && c.border) return { emblem: part(c.emblem), border: part(c.border), background: rgb(c.background?.color) };
+  }
+  return null;
+}
+
+/** Follows a media link (already carries its own namespace) and returns the image URL. */
+export async function getMediaImageUrl(href: string): Promise<string | null> {
+  const token = await getAppToken();
+  const res = await fetch(href, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+  if (!res?.ok) return null;
+  const j = (await res.json()) as { assets?: { key: string; value: string }[] };
+  return j.assets?.find((a) => a.key === 'image')?.value ?? j.assets?.[0]?.value ?? null;
+}
+
 // ---------- Character profile (membership fallback) ----------
 
 interface CharacterGuild {

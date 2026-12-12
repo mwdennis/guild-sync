@@ -1,4 +1,5 @@
 import { config, rankName } from '../config.js';
+import { crestUrl } from '../crest.js';
 import type { Character } from '../blizzard.js';
 import type { LinkRow } from '../db.js';
 
@@ -43,7 +44,7 @@ function layout(title: string, body: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(config.guild.name)}</title>
-<link rel="icon" type="image/png" href="/tabard.png">
+<link rel="icon" href="${crestUrl()}">
 <style>
   :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0ab; --gold:#e3b04b; --ok:#4cc38a; --warn:#e3a33b; --bad:#e5534b; }
   * { box-sizing: border-box; }
@@ -87,7 +88,7 @@ function layout(title: string, body: string): string {
     <h1>${esc(config.guild.name)}</h1>
     <p class="sub">Link your WoW: Forever character to get your guild roles on Discord.</p>
   </div>
-  <img class="tabard" src="/tabard.png" width="72" height="69" alt="${esc(config.guild.name)} guild tabard">
+  <img class="tabard" src="${crestUrl()}" width="72" height="72" alt="${esc(config.guild.name)} guild tabard">
 </header>
 ${body}
 ${SAFETY_FOOTER}
