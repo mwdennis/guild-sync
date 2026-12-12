@@ -52,6 +52,8 @@ export function createServer(): express.Express {
   app.disable('x-powered-by');
   // Static assets (guild tabard etc.), served before the session so they set no cookies.
   app.use(express.static(path.resolve('public'), { maxAge: '7d' }));
+  // Title font (Marcellus, open licence), served from our own site rather than Google Fonts.
+  app.use('/fonts', express.static(path.resolve('node_modules/@fontsource/marcellus/files'), { maxAge: '30d', immutable: true }));
   app.get('/background', (_req, res) => sendBackground(res));
   app.get('/crest.svg', (_req, res) => {
     const svg = crestSvg();

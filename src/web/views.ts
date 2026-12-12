@@ -45,9 +45,13 @@ function layout(title: string, body: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(config.guild.name)}</title>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="${crestUrl()}">
 <style>
   :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0ab; --gold:#e3b04b; --ok:#4cc38a; --warn:#e3a33b; --bad:#e5534b; }
+  /* Title font: Marcellus, the closest free match to Blizzard's Friz Quadrata ("BlizQuadrata"). */
+  @font-face { font-family: "Marcellus"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("/fonts/marcellus-latin-400-normal.woff2") format("woff2"), url("/fonts/marcellus-latin-400-normal.woff") format("woff"); }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
   body.art { min-height:100vh; background-color:var(--bg);
@@ -61,7 +65,7 @@ function layout(title: string, body: string): string {
   header.top .sub { margin:0; }
   .crest { flex:none; width:80px; height:auto; margin-top:-6px; }
   .tabard { flex:none; margin-top:4px; width:72px; height:auto; border-radius:10px; border:1px solid var(--line); }
-  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; color: var(--gold); letter-spacing: .01em; }
+  h1 { font: 400 2rem/1.2 "Marcellus", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 6px; color: var(--gold); letter-spacing: .01em; }
   .sub { color: var(--muted); margin: 0 0 28px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
   .step { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
