@@ -49,10 +49,10 @@ function layout(title: string, body: string): string {
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
   main { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
-  header.top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
+  header.top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:28px; }
   header.top .sub { margin:0; }
-  .tabard { flex:none; width:72px; height:auto; border-radius:10px; border:1px solid var(--line); }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--gold); letter-spacing: .01em; }
+  .tabard { flex:none; margin-top:4px; width:72px; height:auto; border-radius:10px; border:1px solid var(--line); }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; color: var(--gold); letter-spacing: .01em; }
   .sub { color: var(--muted); margin: 0 0 28px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
   .step { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
