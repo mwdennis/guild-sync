@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 import cookieSession from 'cookie-session';
 import { env } from '../config.js';
@@ -47,6 +48,8 @@ export function createServer(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  // Static assets (guild tabard etc.), served before the session so they set no cookies.
+  app.use(express.static(path.resolve('public'), { maxAge: '7d' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(
     cookieSession({

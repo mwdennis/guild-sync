@@ -43,12 +43,16 @@ function layout(title: string, body: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(config.guild.name)}</title>
+<link rel="icon" type="image/png" href="/tabard.png">
 <style>
   :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0ab; --gold:#e3b04b; --ok:#4cc38a; --warn:#e3a33b; --bad:#e5534b; }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
   main { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--gold); letter-spacing: .01em; }
+  header.top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:28px; }
+  header.top .sub { margin:0; }
+  .tabard { flex:none; margin-top:4px; width:72px; height:auto; border-radius:10px; border:1px solid var(--line); }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; color: var(--gold); letter-spacing: .01em; }
   .sub { color: var(--muted); margin: 0 0 28px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
   .step { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
@@ -78,8 +82,13 @@ function layout(title: string, body: string): string {
 </style>
 </head>
 <body><main>
-<h1>${esc(config.guild.name)}</h1>
-<p class="sub">Link your WoW: Forever character to get your guild roles on Discord.</p>
+<header class="top">
+  <div>
+    <h1>${esc(config.guild.name)}</h1>
+    <p class="sub">Link your WoW: Forever character to get your guild roles on Discord.</p>
+  </div>
+  <img class="tabard" src="/tabard.png" width="72" height="69" alt="${esc(config.guild.name)} guild tabard">
+</header>
 ${body}
 ${SAFETY_FOOTER}
 </main></body></html>`;
