@@ -3,6 +3,7 @@
  *   npm run probe                      → guild + roster lookups
  *   npm run probe -- <name-surname>   → also a single Forever character, e.g. peyter-elder
  *   npm run probe -- --roster         → also list every member with the rank number Blizzard reports
+ * It also checks guild crest (tabard) data: the guild's emblem, border and colours, and image links for them.
  * Run it every so often after launch; when the roster shows ✅, ranks sync automatically.
  */
 import { config, env, slugify } from './config.js';
@@ -42,11 +43,16 @@ const guildPaths = [
 ];
 const showRoster = process.argv.includes('--roster');
 const args = process.argv.slice(2).filter((x) => x !== '--roster');
+const charArgs = args.filter((x) => !/^emblem=\d+$/.test(x));
 
 let rosterLines = '';
+let guildJson: any;
 for (const p of guildPaths) {
   rosterLines = '';
-  await probe(`Guild "${config.guild.name}"`, p, profileNs, (j) => `${j.member_count ?? '?'} members`);
+  await probe(`Guild "${config.guild.name}"`, p, profileNs, (j) => {
+    guildJson ??= j;
+    return `${j.member_count ?? '?'} members`;
+  });
   await probe('Guild roster', `${p}/roster`, profileNs, (j) => {
     const members: any[] = j.members ?? [];
     if (showRoster) {
@@ -67,7 +73,7 @@ for (const p of guildPaths) {
 
 // npm run probe -- peyter-elder        (Forever: name-surname)
 // npm run probe -- dreamscythe peyter  (retail-style: realm then name)
-const [a, b] = args;
+const [a, b] = charArgs;
 if (a) {
   const path = b
     ? `/profile/wow/character/${a.toLowerCase()}/${encodeURIComponent(b.toLowerCase())}`
@@ -75,4 +81,43 @@ if (a) {
   await probe(`Character ${b ? `${b}-${a}` : a}`, path, profileNs, (j) =>
     j.guild ? `guild: ${j.guild.name}${j.guild.key?.href ? ` (${new URL(j.guild.key.href).pathname})` : ''}` : 'no guild',
   );
+}
+
+// ---------- Guild crest (tabard) ----------
+// The guild endpoint above includes the crest when it works. The emblem and border images
+// come from the game-data ("static") namespace, which is separate and may work even if the guild doesn't.
+console.log('\nGuild crest');
+const staticNs = profileNs.replace(/^profile-/, 'static-');
+await probe('Crest catalogue (emblems, borders, colours)', '/data/wow/guild-crest/index', staticNs, (j) =>
+  `${j.emblems?.length ?? 0} emblems, ${j.borders?.length ?? 0} borders, ${j.palettes?.emblems?.length ?? 0} emblem colours`,
+);
+
+const rgba = (c: any) => (c?.rgba ? `rgba(${c.rgba.r}, ${c.rgba.g}, ${c.rgba.b}, ${c.rgba.a})` : '?');
+async function mediaUrl(href?: string): Promise<string> {
+  if (!href) return '(no media link)';
+  const res = await fetch(href, { headers: { Authorization: `Bearer ${access_token}` } });
+  if (!res.ok) return `(media ${res.status})`;
+  const j = (await res.json()) as { assets?: { key: string; value: string }[] };
+  return j.assets?.find((x) => x.key === 'image')?.value ?? j.assets?.[0]?.value ?? '(no image in media)';
+}
+
+const crest = guildJson?.crest;
+if (crest) {
+  console.log(`   Emblem     id ${crest.emblem?.id}  colour ${rgba(crest.emblem?.color)}`);
+  console.log(`              ${await mediaUrl(crest.emblem?.media?.key?.href)}`);
+  console.log(`   Border     id ${crest.border?.id}  colour ${rgba(crest.border?.color)}`);
+  console.log(`              ${await mediaUrl(crest.border?.media?.key?.href)}`);
+  console.log(`   Background colour ${rgba(crest.background?.color)}`);
+  console.log('   Open the image links in a browser to see the official artwork.');
+} else {
+  console.log('   The guild endpoint gave no crest, so the guild\'s own emblem and colours are unknown.');
+  const emblemArg = args.find((x) => /^emblem=\d+$/.test(x));
+  if (emblemArg) {
+    const id = emblemArg.split('=')[1];
+    await probe(`Emblem ${id} image`, `/data/wow/media/guild-crest/emblem/${id}`, staticNs, (j) =>
+      j.assets?.[0]?.value ?? 'no image',
+    );
+  } else {
+    console.log('   To preview one emblem from the catalogue: npm run probe -- emblem=<id>');
+  }
 }
