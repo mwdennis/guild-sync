@@ -34,7 +34,7 @@ If Blizzard has a brief outage, members keep their roles. Only a definitive "not
 
 ### Guild crest
 
-The header and browser-tab icon show the guild's official crest. On each full sync the app reads the crest (emblem, border and colours) from the guild endpoint, saves Blizzard's emblem and border images in the data folder (`/data/crest/`), and draws them in the guild's colours. If an officer changes the tabard in-game, the site picks it up at the next sync. Until the first successful sync, or if Blizzard can't be reached, it shows `public/tabard.png` instead.
+The header and browser-tab icon show the guild's official crest as a hanging banner, built the way Blizzard's armory did it. On each full sync the app reads the crest (emblem, border and colours) from the guild endpoint, saves Blizzard's tabard pieces (background, shadow, border, emblem, highlights and hooks) in the data folder (`/data/crest/`), and stacks them with the background, border and emblem tinted in the guild's colours. If an officer changes the tabard in-game, the site picks it up at the next sync. Until the first successful sync, or if Blizzard can't be reached, it shows `public/tabard.png` instead.
 
 ## Setup
 
