@@ -1,11 +1,13 @@
 import { config, env } from './config.js';
 import { client, startBot } from './bot/client.js';
 import { commandDefinitions, registerHandlers } from './bot/commands.js';
+import { prepareBackground } from './background.js';
 import { loadSavedCrest } from './crest.js';
 import { resyncAll, startScheduler } from './sync.js';
 import { createServer } from './web/server.js';
 
 loadSavedCrest();
+void prepareBackground();
 registerHandlers();
 await startBot();
 
