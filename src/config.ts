@@ -25,8 +25,12 @@ export interface AppConfig {
   /** "exact": only the role for your rank. "cumulative": your rank's role plus every lower rank's role. */
   rankRoleMode: 'exact' | 'cumulative';
   sync: { intervalMinutes: number; removeRolesWhenNotInGuild: boolean };
-  /** Website look. backgroundUrl: page background art ("" for a plain dark background). */
-  site: { backgroundUrl: string };
+  /**
+   * Website settings. backgroundUrl: page background art ("" for a plain dark background).
+   * memberListMinRank: members at this guild rank or higher (lower number) see the list of linked
+   * members on the site. 0 = Guild Master only.
+   */
+  site: { backgroundUrl: string; memberListMinRank: number };
 }
 
 function requireEnv(name: string): string {
@@ -67,8 +71,12 @@ function loadConfig(): AppConfig {
   raw.discord.officerRoleIds ??= [];
   raw.rankRoleMode ??= 'exact';
   raw.sync ??= { intervalMinutes: 360, removeRolesWhenNotInGuild: true };
-  raw.site ??= { backgroundUrl: DEFAULT_BACKGROUND };
+  raw.site ??= { backgroundUrl: DEFAULT_BACKGROUND, memberListMinRank: 0 };
   raw.site.backgroundUrl ??= DEFAULT_BACKGROUND;
+  raw.site.memberListMinRank ??= 0;
+  if (!Number.isInteger(raw.site.memberListMinRank) || raw.site.memberListMinRank < 0 || raw.site.memberListMinRank > 9) {
+    throw new Error(`config.site.memberListMinRank must be an integer 0-9 (got ${raw.site.memberListMinRank})`);
+  }
 
   const seen = new Set<number>();
   for (const r of raw.ranks) {

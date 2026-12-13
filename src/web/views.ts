@@ -71,6 +71,12 @@ function layout(title: string, body: string): string {
   .step { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
   .step b { display:block; }
   .muted { color: var(--muted); font-size: .92rem; }
+  .table-wrap { overflow-x:auto; margin-top:12px; }
+  table.members { width:100%; border-collapse:collapse; font-size:.92rem; }
+  table.members th { text-align:left; font-weight:600; color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  table.members td { padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  table.members tr:last-child td { border-bottom:none; }
+  table.members .num { text-align:right; }
   .btn { display:inline-block; border:0; border-radius:8px; padding:10px 16px; font:600 15px system-ui, sans-serif; cursor:pointer; text-decoration:none; color:#fff; }
   .btn-discord { background:#5865F2; } .btn-bnet { background:#148EFF; } .btn-gold { background:var(--gold); color:#1a1408; }
   .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
@@ -126,13 +132,41 @@ export function statusLine(link: LinkRow): string {
   return `<span class="status s-${link.status}">${esc(label)}</span>`;
 }
 
+export interface MemberListRow {
+  link: LinkRow;
+  discord: { name: string; username: string };
+}
+
+/** Linked guild members, shown only to members at config.site.memberListMinRank or higher. */
+function memberListCard(rows: MemberListRow[]): string {
+  const body = rows.length
+    ? `<div class="table-wrap"><table class="members">
+        <thead><tr><th>Character</th><th>Class</th><th class="num">Level</th><th>Guild rank</th><th>Discord</th></tr></thead>
+        <tbody>${rows
+          .map(
+            ({ link, discord }) => `<tr>
+              <td><span style="color:${CLASS_COLORS[link.class_name ?? ''] ?? 'inherit'};font-weight:600">${esc(link.character_name)}</span></td>
+              <td>${esc(link.class_name ?? '')}</td>
+              <td class="num">${esc(link.level ?? '')}</td>
+              <td>${link.rank === null ? '<span class="muted">Unconfirmed</span>' : esc(rankName(link.rank))}</td>
+              <td>${esc(discord.name)}${discord.username && discord.username !== discord.name ? ` <span class="muted">@${esc(discord.username)}</span>` : ''}</td>
+            </tr>`,
+          )
+          .join('')}</tbody></table></div>`
+    : `<p class="muted" style="margin:8px 0 0">No guild members have linked their accounts yet.</p>`;
+  return `<div class="card"><b>Linked guild members</b> <span class="muted">(${rows.length})</span>
+    <p class="muted" style="margin:4px 0 0">Visible to ${esc(rankName(config.site.memberListMinRank))}${config.site.memberListMinRank > 0 ? ' and above' : ''}.</p>
+    ${body}</div>`;
+}
+
 export function homePage(opts: {
   discordName?: string;
   link?: LinkRow;
   csrf: string;
   error?: string;
+  memberList?: MemberListRow[];
 }): string {
-  const { discordName, link, csrf, error } = opts;
+  const { discordName, link, csrf, error, memberList } = opts;
   const discordStep = discordName
     ? `<div class="step"><div><b>1. Discord</b><span class="muted">Signed in as ${esc(discordName)}</span></div><span class="done">✓</span></div>`
     : `<div class="step"><div><b>1. Sign in with Discord</b><span class="muted">So we know which Discord account gets the roles.</span></div><a class="btn btn-discord" href="/auth/discord">Sign in with Discord</a></div>`;
@@ -158,7 +192,8 @@ export function homePage(opts: {
     `${error ? `<div class="alert">${esc(error)}</div>` : ''}
      ${current}
      <div class="card">${discordStep}</div>
-     <div class="card">${bnetStep}</div>`,
+     <div class="card">${bnetStep}</div>
+     ${memberList ? memberListCard(memberList) : ''}`,
   );
 }
 

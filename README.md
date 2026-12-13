@@ -32,6 +32,10 @@ Nothing needs to change when Blizzard turns the endpoints on: the next sync pick
 
 If Blizzard has a brief outage, members keep their roles. Only a definitive "not in guild" answer removes roles.
 
+### Member list (for guild leaders)
+
+When a member signed in to the site has a confirmed guild rank at or above `site.memberListMinRank` in `config.json`, the home page also lists every linked guild member: character, class, level, guild rank and Discord name. It's sorted by rank, then name. The default `0` means the Guild Master only; `1` adds the next rank (for example Officers), and so on. Discord names are looked up live from the server, falling back to the name saved when the member linked.
+
 ### Page background
 
 The page background is the night-forest art from Blizzard's [WoW: Forever page](https://worldofwarcraft.blizzard.com/en-us/forever), set by `site.backgroundUrl` in `config.json`. The app downloads it once at startup into the data folder (`/data/background.img`) and serves it itself, with a dark gradient over it so text stays readable. Change the URL to use different art (it re-downloads on the next restart), or set it to `""` for a plain dark background. Blizzard owns the artwork; it's used here for a non-commercial guild site.
