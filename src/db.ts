@@ -101,6 +101,11 @@ export function updateMembership(
   ).run({ ...fields, discord_id: discordId, ts: now() });
 }
 
+/** Keeps the stored level current; it was only set when the character was first linked. */
+export function updateLevel(discordId: string, level: number): void {
+  db.prepare('UPDATE links SET level = ? WHERE discord_id = ?').run(level, discordId);
+}
+
 export function touchChecked(discordId: string): void {
   db.prepare('UPDATE links SET last_checked_at = ? WHERE discord_id = ?').run(now(), discordId);
 }

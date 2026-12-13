@@ -5,7 +5,7 @@ import cookieSession from 'cookie-session';
 import { env } from '../config.js';
 import { bnetAuthorizeUrl, exchangeBnetCode, getAccountCharacters, getBnetUser, type Character } from '../blizzard.js';
 import { getLink } from '../db.js';
-import { linkCharacter, unlink } from '../sync.js';
+import { linkCharacter, resyncOne, unlink } from '../sync.js';
 import { sendBackground } from '../background.js';
 import { crestSvg } from '../crest.js';
 import { charactersPage, homePage, resultPage } from './views.js';
@@ -46,6 +46,19 @@ function fail(req: Request, res: Response, message: string): void {
   res.redirect('/');
 }
 
+/**
+ * When a member opens the site, re-check their character (level, guild, rank) if the last check is
+ * more than 15 minutes old, so they see current details without waiting for the scheduled sync.
+ * Gives up after a few seconds and shows what's stored, so a slow Blizzard API never blocks the page.
+ */
+const REFRESH_AFTER_MS = 15 * 60_000;
+async function refreshIfStale(discordId: string): Promise<void> {
+  const link = getLink(discordId);
+  if (!link || Date.now() - Date.parse(link.last_checked_at) < REFRESH_AFTER_MS) return;
+  const check = resyncOne(discordId).catch((err) => console.warn(`[web] Refresh for ${discordId} failed:`, (err as Error).message));
+  await Promise.race([check, new Promise((r) => setTimeout(r, 4000))]);
+}
+
 export function createServer(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
@@ -78,10 +91,11 @@ export function createServer(): express.Express {
 
   app.get('/healthz', (_req, res) => res.send('ok'));
 
-  app.get('/', (req, res) => {
+  app.get('/', async (req, res) => {
     const s = sess(req);
     const error = s.error;
     delete s.error;
+    if (s.discordId) await refreshIfStale(s.discordId);
     res.send(homePage({ discordName: s.discordName, link: s.discordId ? getLink(s.discordId) : undefined, csrf: s.csrf!, error }));
   });
 

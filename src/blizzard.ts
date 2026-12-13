@@ -216,7 +216,13 @@ export async function getAccountCharacters(userToken: string): Promise<Character
 // ---------- Guild roster (rank source) ----------
 
 interface RosterResponse {
-  members?: Array<{ character: { id: number }; rank: number }>;
+  members?: Array<{ character: { id: number; level?: number }; rank: number }>;
+}
+
+/** One guild member as the roster reports them. */
+export interface RosterEntry {
+  rank: number;
+  level?: number;
 }
 
 /**
@@ -235,18 +241,21 @@ function rosterCandidates(): string[] {
   return [...new Set(paths)].map((p) => `${p}/roster`);
 }
 
-let rosterCache: { at: number; result: ApiResult<Map<number, number>> } | null = null;
+let rosterCache: { at: number; result: ApiResult<Map<number, RosterEntry>> } | null = null;
 const ROSTER_TTL_MS = 5 * 60_000;
 
-/** Map of character id → rank index, or a failure if Blizzard isn't serving the roster yet. */
-export async function getGuildRoster(force = false): Promise<ApiResult<Map<number, number>>> {
+/** Map of character id → rank index and level, or a failure if Blizzard isn't serving the roster yet. */
+export async function getGuildRoster(force = false): Promise<ApiResult<Map<number, RosterEntry>>> {
   if (!force && rosterCache && Date.now() - rosterCache.at < ROSTER_TTL_MS) return rosterCache.result;
   const token = await getAppToken();
-  let result: ApiResult<Map<number, number>> = { ok: false, status: 0 };
+  let result: ApiResult<Map<number, RosterEntry>> = { ok: false, status: 0 };
   for (const path of rosterCandidates()) {
     const res = await apiGet<RosterResponse>(path, token);
     if (res.ok) {
-      result = { ok: true, data: new Map((res.data.members ?? []).map((m) => [m.character.id, m.rank])) };
+      result = {
+        ok: true,
+        data: new Map((res.data.members ?? []).map((m) => [m.character.id, { rank: m.rank, level: m.character.level }])),
+      };
       break;
     }
     result = res;
@@ -306,10 +315,10 @@ interface CharacterGuild {
   realm?: { slug?: string };
 }
 
-async function getCharacterGuild(profilePath: string): Promise<ApiResult<CharacterGuild | null>> {
+async function getCharacterProfile(profilePath: string): Promise<ApiResult<{ guild: CharacterGuild | null; level?: number }>> {
   const token = await getAppToken();
-  const res = await apiGet<{ guild?: CharacterGuild }>(profilePath, token);
-  return res.ok ? { ok: true, data: res.data.guild ?? null } : res;
+  const res = await apiGet<{ guild?: CharacterGuild; level?: number }>(profilePath, token);
+  return res.ok ? { ok: true, data: { guild: res.data.guild ?? null, level: res.data.level } } : res;
 }
 
 // ---------- Membership check ----------
@@ -320,6 +329,8 @@ export interface MembershipResult {
   /** True when Blizzard gave a definitive answer we should trust over any officer override. */
   authoritative: boolean;
   detail: string;
+  /** The character's current level, when Blizzard reported it. */
+  level?: number;
 }
 
 /**
@@ -330,15 +341,17 @@ export interface MembershipResult {
 export async function checkMembership(c: { id: number; profilePath: string }): Promise<MembershipResult> {
   const roster = await getGuildRoster();
   if (roster.ok) {
-    const rank = roster.data.get(c.id);
-    return rank === undefined
-      ? { status: 'not_member', rank: null, authoritative: true, detail: 'Not on the guild roster.' }
-      : { status: 'member', rank, authoritative: true, detail: 'Found on the guild roster.' };
+    const entry = roster.data.get(c.id);
+    if (entry === undefined) return { status: 'not_member', rank: null, authoritative: true, detail: 'Not on the guild roster.' };
+    // The roster normally carries each member's level; if Forever's doesn't, read it from the profile.
+    const level = entry.level ?? (await getCharacterProfile(c.profilePath).then((p) => (p.ok ? p.data.level : undefined)));
+    return { status: 'member', rank: entry.rank, level, authoritative: true, detail: 'Found on the guild roster.' };
   }
 
-  const profile = await getCharacterGuild(c.profilePath);
+  const profile = await getCharacterProfile(c.profilePath);
   if (profile.ok) {
-    const g = profile.data;
+    const g = profile.data.guild;
+    const level = profile.data.level;
     const sameName = !!g && slugify(g.name) === slugify(config.guild.name);
     const realmOk = !g?.realm?.slug || !config.guild.realmSlug || g.realm.slug === config.guild.realmSlug;
     const inGuild = sameName && realmOk;
@@ -353,8 +366,8 @@ export async function checkMembership(c: { id: number; profilePath: string }): P
     }
 
     return inGuild
-      ? { status: 'member', rank: null, authoritative: false, detail: 'In the guild; rank awaiting officer confirmation.' }
-      : { status: 'not_member', rank: null, authoritative: true, detail: 'Character profile shows a different guild or none.' };
+      ? { status: 'member', rank: null, level, authoritative: false, detail: 'In the guild; rank awaiting officer confirmation.' }
+      : { status: 'not_member', rank: null, level, authoritative: true, detail: 'Character profile shows a different guild or none.' };
   }
 
   return {
