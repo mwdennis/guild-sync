@@ -71,7 +71,7 @@ function loadConfig(): AppConfig {
   raw.discord.officerRoleIds ??= [];
   raw.rankRoleMode ??= 'exact';
   raw.sync ??= { intervalMinutes: 360, removeRolesWhenNotInGuild: true };
-  raw.site ??= { backgroundUrl: DEFAULT_BACKGROUND };
+  raw.site ??= { backgroundUrl: DEFAULT_BACKGROUND, memberListMinRank: 0 };
   raw.site.backgroundUrl ??= DEFAULT_BACKGROUND;
   raw.site.memberListMinRank ??= 0;
   if (!Number.isInteger(raw.site.memberListMinRank) || raw.site.memberListMinRank < 0 || raw.site.memberListMinRank > 9) {
