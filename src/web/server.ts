@@ -4,11 +4,13 @@ import express, { type Request, type Response } from 'express';
 import cookieSession from 'cookie-session';
 import { env } from '../config.js';
 import { bnetAuthorizeUrl, exchangeBnetCode, getAccountCharacters, getBnetUser, type Character } from '../blizzard.js';
-import { getLink } from '../db.js';
+import { allLinks, getLink, type LinkRow } from '../db.js';
+import { config } from '../config.js';
+import { discordNames } from '../bot/client.js';
 import { linkCharacter, resyncOne, unlink } from '../sync.js';
 import { sendBackground } from '../background.js';
 import { crestSvg } from '../crest.js';
-import { charactersPage, homePage, resultPage } from './views.js';
+import { charactersPage, homePage, resultPage, type MemberListRow } from './views.js';
 
 interface Session {
   csrf?: string;
@@ -51,6 +53,20 @@ function fail(req: Request, res: Response, message: string): void {
  * more than 15 minutes old, so they see current details without waiting for the scheduled sync.
  * Gives up after a few seconds and shows what's stored, so a slow Blizzard API never blocks the page.
  */
+/** Only members at config.site.memberListMinRank or higher (lower number) may see the member list. */
+function canSeeMemberList(link: LinkRow | undefined): boolean {
+  return !!link && link.status === 'member' && link.rank !== null && link.rank <= config.site.memberListMinRank;
+}
+
+/** Linked characters that are confirmed guild members, by rank then name, with current Discord names. */
+async function linkedMembers(): Promise<MemberListRow[]> {
+  const links = allLinks()
+    .filter((l) => l.status === 'member')
+    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) || a.character_name.localeCompare(b.character_name));
+  const names = await discordNames(links.map((l) => l.discord_id));
+  return links.map((link) => ({ link, discord: names.get(link.discord_id) ?? { name: link.discord_name, username: '' } }));
+}
+
 const REFRESH_AFTER_MS = 15 * 60_000;
 async function refreshIfStale(discordId: string): Promise<void> {
   const link = getLink(discordId);
@@ -96,7 +112,9 @@ export function createServer(): express.Express {
     const error = s.error;
     delete s.error;
     if (s.discordId) await refreshIfStale(s.discordId);
-    res.send(homePage({ discordName: s.discordName, link: s.discordId ? getLink(s.discordId) : undefined, csrf: s.csrf!, error }));
+    const link = s.discordId ? getLink(s.discordId) : undefined;
+    const memberList = canSeeMemberList(link) ? await linkedMembers() : undefined;
+    res.send(homePage({ discordName: s.discordName, link, csrf: s.csrf!, error, memberList }));
   });
 
   // ---- Discord OAuth (identify only) ----

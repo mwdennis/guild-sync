@@ -34,3 +34,29 @@ export async function logToChannel(message: string): Promise<void> {
     console.warn('[bot] Could not post to log channel:', (err as Error).message);
   }
 }
+
+export interface DiscordName {
+  /** Display name on Discord (global name, or username if none is set). */
+  name: string;
+  username: string;
+}
+
+/**
+ * Current Discord names for the given users, looked up in the server. Users who have left the server
+ * (or a slow Discord) are simply missing from the result, and the caller falls back to stored names.
+ */
+export async function discordNames(userIds: string[]): Promise<Map<string, DiscordName>> {
+  const out = new Map<string, DiscordName>();
+  if (!userIds.length) return out;
+  try {
+    const server = await getServer();
+    const members = await Promise.race([
+      server.members.fetch({ user: userIds }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timed out')), 4000)),
+    ]);
+    for (const m of members.values()) out.set(m.id, { name: m.user.globalName ?? m.user.username, username: m.user.username });
+  } catch (err) {
+    console.warn('[bot] Could not look up Discord names:', (err as Error).message);
+  }
+  return out;
+}
