@@ -7,6 +7,7 @@ import {
   getLink,
   getLinkByCharacter,
   touchChecked,
+  updateLevel,
   updateMembership,
   upsertLink,
   type LinkRow,
@@ -153,6 +154,7 @@ export async function resyncOne(discordId: string): Promise<LinkOutcome | null> 
   const result = await checkMembership({ id: existing.character_id, profilePath });
   const membership = merge(existing, result);
   updateMembership(discordId, membership);
+  if (result.level && result.level !== existing.level) updateLevel(discordId, result.level);
   const link = getLink(discordId)!;
 
   if (existing.status !== link.status || existing.rank !== link.rank) {
