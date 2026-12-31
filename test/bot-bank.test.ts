@@ -83,7 +83,16 @@ test('a new release is messaged once, when its files are ready, and never the on
   const rel = (n: number, over = {}) => ({ tag_name: `v0.1.${n}`, body: '', draft: false, published_at: `2027-01-0${n}T00:00:00Z`, assets: files, ...over });
   let list = [rel(1)];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async () => Response.json(list)) as typeof fetch;
+  let changed: string[] | null = ['GuildBankSync/UI.lua', 'README.md'];
+  const compared: string[] = [];
+  globalThis.fetch = (async (url: string) => {
+    if (!url.includes('/compare/')) return Response.json(list);
+    compared.push(url.split('/compare/')[1]);
+    return changed ? Response.json({ files: changed.map((filename) => ({ filename })) }) : new Response('', { status: 404 });
+  }) as typeof fetch;
+  type Dm = { embeds: Array<{ title: string; description?: string; fields: Array<{ value: string }> }>; components: Array<{ components: Array<{ url: string; label: string }> }> };
+  const dm = () => inbox.get('otto') as unknown as Dm;
+  const buttons = () => dm().components[0].components.map((c) => c.label);
   try {
     inbox.clear();
     assert.equal(await checkReleases(), null, 'already out at first start');
@@ -96,15 +105,35 @@ test('a new release is messaged once, when its files are ready, and never the on
     Object.assign(client.guilds, { fetch: guilds });
     assert.equal(await checkReleases(), 'v0.1.2', 'tries again after an outage');
     assert.deepEqual([...inbox.keys()].sort(), ['olga', 'otto']);
-    const message = inbox.get('otto') as unknown as { embeds: Array<{ title: string; description: string }>; components: Array<{ components: Array<{ url: string }> }> };
-    assert.equal(message.embeds[0].title, 'Guild Bank Sync v0.1.2 is out');
-    assert.equal(message.embeds[0].description, '* Add popup');
-    assert.equal(message.components[0].components[0].url, 'https://github.com/mwdennis/guild-bank/releases/tag/v0.1.2');
+    assert.equal(dm().embeds[0].title, 'Guild Bank Sync v0.1.2 is out');
+    assert.equal(dm().embeds[0].description, '* Add popup');
+    assert.match(dm().embeds[0].fields[0].value, /Only the addon.*\n.*compared with v0\.1\.1/);
+    assert.deepEqual(buttons(), ['Download addon', 'How to update']);
+    assert.equal(dm().components[0].components[0].url, 'https://github.com/mwdennis/guild-bank/releases/download/v0.1.2/GuildBankSync-addon.zip');
     inbox.clear();
     assert.equal(await checkReleases(), null, 'only once');
     list = [rel(4), rel(3), ...list];
+    changed = ['app/Syncer.cs'];
     assert.equal(await checkReleases(), 'v0.1.4', 'newest only');
+    assert.equal(compared.at(-1), 'v0.1.2...v0.1.4', 'compared with the last one announced');
+    assert.deepEqual(buttons(), ['Download app', 'How to update']);
     assert.equal(await checkReleases(), null);
+
+    changed = ['app/Syncer.cs', 'GuildBankSync/Core.lua'];
+    list = [rel(5), ...list];
+    assert.equal(await checkReleases(), 'v0.1.5');
+    assert.deepEqual(buttons(), ['Download addon', 'Download app', 'How to update']);
+
+    inbox.clear();
+    changed = ['README.md', '.github/workflows/ci.yml'];
+    list = [rel(6), ...list];
+    assert.equal(await checkReleases(), null, 'nothing officers need');
+    assert.equal(inbox.size, 0);
+
+    changed = null; // GitHub can't compare them
+    list = [rel(7), ...list];
+    assert.equal(await checkReleases(), 'v0.1.7');
+    assert.match(dm().embeds[0].fields[0].value, /Download both/);
     assert.equal(tidyNotes('### Fixes\n- one'), '**Fixes**\n- one');
   } finally {
     globalThis.fetch = realFetch;

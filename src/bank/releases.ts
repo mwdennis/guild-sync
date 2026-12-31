@@ -8,7 +8,9 @@ const REPO = 'mwdennis/guild-bank';
 export const DOWNLOADS = `https://github.com/${REPO}/releases`;
 const CHECK_MS = 60 * 60_000;
 /** Attached by the release build a few minutes after publishing. Nothing is announced before then. */
-const FILES = ['GuildBankSync-addon.zip', 'GuildBankSync.exe'];
+const ADDON_FILE = 'GuildBankSync-addon.zip';
+const APP_FILE = 'GuildBankSync.exe';
+const FILES = [ADDON_FILE, APP_FILE];
 
 db.exec(`
   -- Versions already announced, or already out when this was first switched on ('' marks that first check).
@@ -18,7 +20,32 @@ db.exec(`
   );
 `);
 
-export interface Release { tag: string; url: string; notes: string }
+export interface Release {
+  tag: string;
+  notes: string;
+  /** The version officers are assumed to have now. Null if what changed since then couldn't be worked out. */
+  since: string | null;
+  /** Direct download links for the parts that changed. Both, if that couldn't be worked out. */
+  addonUrl: string | null;
+  appUrl: string | null;
+}
+
+const HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'guild-sync' };
+
+/**
+ * Which parts changed between two versions, going by the source code. The built files can't be
+ * compared: every build is stamped with its version, so they always differ. Null if unknown.
+ */
+async function changedParts(from: string, to: string): Promise<{ addon: boolean; app: boolean } | null> {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/compare/${encodeURIComponent(from)}...${encodeURIComponent(to)}`, {
+    headers: HEADERS, signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const { files } = (await res.json()) as { files?: Array<{ filename: string; previous_filename?: string }> };
+  if (!files || files.length >= 300) return null; // GitHub lists 300 at most, so there may be more
+  const touched = (folder: string) => files.some((f) => f.filename.startsWith(folder) || !!f.previous_filename?.startsWith(folder));
+  return { addon: touched('GuildBankSync/'), app: touched('app/') };
+}
 
 /** Release notes without GitHub's automatic extras: "by @someone in <link>", headings and the changelog link. */
 export function tidyNotes(body: string): string {
@@ -34,7 +61,7 @@ export function tidyNotes(body: string): string {
 /** One check. Returns the version it announced, if any. */
 export async function checkReleases(): Promise<string | null> {
   const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=20`, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'guild-sync' },
+    headers: HEADERS,
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
@@ -55,7 +82,25 @@ export async function checkReleases(): Promise<string | null> {
   if (!fresh.length) return null;
   // Several at once (after downtime): officers only need the newest.
   const { tag_name: tag, body } = fresh[0];
-  await discord.newRelease({ tag, url: `${DOWNLOADS}/tag/${encodeURIComponent(tag)}`, notes: tidyNotes(body ?? '') }, () => remember(fresh.map((r) => r.tag_name)));
+  const done = () => remember(fresh.map((r) => r.tag_name));
+  const previous = ready.find((r) => seen.has(r.tag_name))?.tag_name ?? null;
+  const changed = previous ? await changedParts(previous, tag) : null;
+  if (changed && !changed.addon && !changed.app) {
+    console.log(`[bank] ${tag}: the addon and app are the same as in ${previous}, so officers weren't messaged`);
+    done();
+    return null;
+  }
+  const file = (name: string) => `${DOWNLOADS}/download/${encodeURIComponent(tag)}/${name}`;
+  await discord.newRelease(
+    {
+      tag,
+      notes: tidyNotes(body ?? ''),
+      since: changed && previous,
+      addonUrl: !changed || changed.addon ? file(ADDON_FILE) : null,
+      appUrl: !changed || changed.app ? file(APP_FILE) : null,
+    },
+    done,
+  );
   return tag;
 }
 
