@@ -150,7 +150,18 @@ export interface MemberListRow {
   discord: { name: string; username: string };
 }
 
-/** Linked guild members, shown only to members at config.site.memberListMinRank or higher. */
+const memberListAudience = () =>
+  `${rankName(config.site.memberListMinRank)}${config.site.memberListMinRank > 0 ? ' and above' : ''}`;
+
+/** The /members page: linked guild members, only for config.site.memberListMinRank or higher. */
+export function membersPage(rows: MemberListRow[]): string {
+  return layout('Linked guild members', `${memberListCard(rows)}
+    <div class="row" style="margin-top:0"><a class="btn btn-ghost" href="/">Back to my character</a></div>`, {
+    sub: 'Guild members who have linked their Discord and Battle.net accounts.',
+    safety: false,
+  });
+}
+
 function memberListCard(rows: MemberListRow[]): string {
   const body = rows.length
     ? `<div class="table-wrap"><table class="members">
@@ -168,7 +179,7 @@ function memberListCard(rows: MemberListRow[]): string {
           .join('')}</tbody></table></div>`
     : `<p class="muted" style="margin:8px 0 0">No guild members have linked their accounts yet.</p>`;
   return `<div class="card"><b>Linked guild members</b> <span class="muted">(${rows.length})</span>
-    <p class="muted" style="margin:4px 0 0">Visible to ${esc(rankName(config.site.memberListMinRank))}${config.site.memberListMinRank > 0 ? ' and above' : ''}.</p>
+    <p class="muted" style="margin:4px 0 0">Visible to ${esc(memberListAudience())}.</p>
     ${body}</div>`;
 }
 
@@ -177,9 +188,10 @@ export function homePage(opts: {
   link?: LinkRow;
   csrf: string;
   error?: string;
-  memberList?: MemberListRow[];
+  /** Show the link to the member list (viewer is at config.site.memberListMinRank or higher). */
+  canSeeMembers?: boolean;
 }): string {
-  const { discordName, link, csrf, error, memberList } = opts;
+  const { discordName, link, csrf, error, canSeeMembers } = opts;
   const discordStep = discordName
     ? `<div class="step"><div><b>1. Discord</b><span class="muted">Signed in as ${esc(discordName)}</span></div><span class="done">✓</span></div>`
     : `<div class="step"><div><b>1. Sign in with Discord</b><span class="muted">So we know which Discord account gets the roles.</span></div><a class="btn btn-discord" href="/auth/discord">Sign in with Discord</a></div>`;
@@ -213,7 +225,11 @@ export function homePage(opts: {
      <div class="card">${discordStep}</div>
      <div class="card">${bnetStep}</div>
      ${bankStep}
-     ${memberList ? memberListCard(memberList) : ''}`,
+     ${
+       canSeeMembers
+         ? `<div class="card"><div class="step"><div><b>Linked guild members</b><span class="muted">Everyone who has linked their accounts: character, class, level, rank and Discord name. Visible to ${esc(memberListAudience())}.</span></div><a class="btn btn-gold" href="/members">View members</a></div></div>`
+         : ''
+     }`,
   );
 }
 

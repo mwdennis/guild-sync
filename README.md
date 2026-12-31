@@ -34,7 +34,7 @@ If Blizzard has a brief outage, members keep their roles. Only a definitive "not
 
 ### Member list (for guild leaders)
 
-When a member signed in to the site has a confirmed guild rank at or above `site.memberListMinRank` in `config.json`, the home page also lists every linked guild member: character, class, level, guild rank and Discord name. It's sorted by rank, then name. The default `0` means the Guild Master only; `1` adds the next rank (for example Officers), and so on. Discord names are looked up live from the server, falling back to the name saved when the member linked.
+When a member signed in to the site has a confirmed guild rank at or above `site.memberListMinRank` in `config.json`, the home page shows a **View members** button that opens the member list (`/members`), listing every linked guild member: character, class, level, guild rank and Discord name. It's sorted by rank, then name. The default `0` means the Guild Master only; `1` adds the next rank (for example Officers), and so on. Discord names are looked up live from the server, falling back to the name saved when the member linked.
 
 ### Guild bank
 
