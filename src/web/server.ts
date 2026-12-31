@@ -5,14 +5,14 @@ import cookieSession from 'cookie-session';
 import { env } from '../config.js';
 import { bnetAuthorizeUrl, exchangeBnetCode, getAccountCharacters, getBnetUser, type Character } from '../blizzard.js';
 import { allLinks, getLink, type LinkRow } from '../db.js';
-import { config } from '../config.js';
+import { config, rankName } from '../config.js';
 import { discordNames } from '../bot/client.js';
 import { linkCharacter, resyncOne, unlink } from '../sync.js';
 import { sendBackground } from '../background.js';
 import { crestSvg } from '../crest.js';
 import { bankApi } from '../bank/api.js';
 import { bankPages } from '../bank/routes.js';
-import { charactersPage, homePage, resultPage, type MemberListRow } from './views.js';
+import { charactersPage, homePage, membersPage, resultPage, type MemberListRow } from './views.js';
 
 export interface Session {
   csrf?: string;
@@ -118,8 +118,19 @@ export function createServer(): express.Express {
     delete s.error;
     if (s.discordId) await refreshIfStale(s.discordId);
     const link = s.discordId ? getLink(s.discordId) : undefined;
-    const memberList = canSeeMemberList(link) ? await linkedMembers() : undefined;
-    res.send(homePage({ discordName: s.discordName, link, csrf: s.csrf!, error, memberList }));
+    res.send(homePage({ discordName: s.discordName, link, csrf: s.csrf!, error, canSeeMembers: canSeeMemberList(link) }));
+  });
+
+  // Linked guild members: only for members at config.site.memberListMinRank or higher.
+  app.get('/members', async (req, res) => {
+    const s = sess(req);
+    if (!s.discordId) return res.redirect('/');
+    await refreshIfStale(s.discordId);
+    if (!canSeeMemberList(getLink(s.discordId))) {
+      s.error = `The member list is for ${rankName(config.site.memberListMinRank)}${config.site.memberListMinRank > 0 ? ' and above' : ''}.`;
+      return res.redirect('/');
+    }
+    res.set('Cache-Control', 'private, no-store').send(membersPage(await linkedMembers()));
   });
 
   // ---- Discord OAuth (identify only) ----
