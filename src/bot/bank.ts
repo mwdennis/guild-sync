@@ -7,6 +7,7 @@ import { config, env } from '../config.js';
 import { getLink } from '../db.js';
 import { db, type Request } from '../bank/db.js';
 import { discord, isBankOfficer } from '../bank/hooks.js';
+import type { Release } from '../bank/releases.js';
 import { BankError, claim, decline, getRequest } from '../bank/requests.js';
 import { client, getServer, logToChannel } from './client.js';
 
@@ -109,15 +110,27 @@ async function requestChanged(id: number): Promise<void> {
   }
 }
 
-async function newRelease(release: { tag: string; url: string; notes: string }, sending: () => void): Promise<void> {
+function whatToGet(r: Release): string {
+  if (!r.since) return 'Download both the addon and the Windows app.';
+  const what =
+    r.addonUrl && r.appUrl ? '**Both the addon and the Windows app** have changed.'
+    : r.addonUrl ? "**Only the addon.** The Windows app hasn't changed, so keep the one you have."
+    : "**Only the Windows app.** The addon hasn't changed, so keep the one you have.";
+  return `${what}\nThat's compared with ${r.since}. If yours is older, download both from the Officers page.`;
+}
+
+async function newRelease(release: Release, sending: () => void): Promise<void> {
   const to = await officers();
   if (!to.size) throw new Error('nobody has an officer role to message');
   const embed = new EmbedBuilder()
     .setColor(COLORS.open)
     .setTitle(`Guild Bank Sync ${release.tag} is out`)
-    .setDescription(release.notes || 'A new version of the officer addon and app is ready to download.');
-  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setURL(release.url).setLabel('Download').setStyle(ButtonStyle.Link),
+    .addFields({ name: 'What you need', value: whatToGet(release) });
+  if (release.notes) embed.setDescription(release.notes);
+  const row = new ActionRowBuilder<ButtonBuilder>();
+  if (release.addonUrl) row.addComponents(new ButtonBuilder().setURL(release.addonUrl).setLabel('Download addon').setStyle(ButtonStyle.Link));
+  if (release.appUrl) row.addComponents(new ButtonBuilder().setURL(release.appUrl).setLabel('Download app').setStyle(ButtonStyle.Link));
+  row.addComponents(
     new ButtonBuilder().setURL(`${env.baseUrl}/bank/officer/guide#update`).setLabel('How to update').setStyle(ButtonStyle.Link),
   );
   sending();

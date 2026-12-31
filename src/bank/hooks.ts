@@ -1,4 +1,5 @@
 import type { LinkRow } from '../db.js';
+import type { Release } from './releases.js';
 
 /**
  * What the guild bank needs from Discord. bot/bank.ts fills these in at startup, which keeps the
@@ -15,7 +16,7 @@ export const discord = {
    * A new addon and app version is out: message the officers. Calls `sending` once Discord is
    * reachable, just before the first message, so an outage means "try again" and never "send twice".
    */
-  newRelease: async (_release: { tag: string; url: string; notes: string }, _sending: () => void): Promise<void> => undefined,
+  newRelease: async (_release: Release, _sending: () => void): Promise<void> => undefined,
 };
 
 /** May this linked member use the officer features? The Guild Master always can, even without the Discord role. */
