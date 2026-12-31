@@ -4,7 +4,7 @@ import path from 'node:path';
 import { env } from './config.js';
 
 fs.mkdirSync(path.dirname(path.resolve(env.databasePath)), { recursive: true });
-const db = new Database(env.databasePath);
+export const db = new Database(env.databasePath);
 db.pragma('journal_mode = WAL');
 
 db.exec(`

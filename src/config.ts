@@ -31,6 +31,8 @@ export interface AppConfig {
    * members on the site. 0 = Guild Master only.
    */
   site: { backgroundUrl: string; memberListMinRank: number };
+  /** Guild bank pages. enabled: show them at all. maxOpenRequests: unfinished requests allowed per member. */
+  bank: { enabled: boolean; maxOpenRequests: number };
 }
 
 function requireEnv(name: string): string {
@@ -76,6 +78,13 @@ function loadConfig(): AppConfig {
   raw.site.memberListMinRank ??= 0;
   if (!Number.isInteger(raw.site.memberListMinRank) || raw.site.memberListMinRank < 0 || raw.site.memberListMinRank > 9) {
     throw new Error(`config.site.memberListMinRank must be an integer 0-9 (got ${raw.site.memberListMinRank})`);
+  }
+
+  raw.bank ??= { enabled: true, maxOpenRequests: 5 };
+  raw.bank.enabled ??= true;
+  raw.bank.maxOpenRequests ??= 5;
+  if (!Number.isInteger(raw.bank.maxOpenRequests) || raw.bank.maxOpenRequests < 1) {
+    throw new Error(`config.bank.maxOpenRequests must be a whole number, 1 or more (got ${raw.bank.maxOpenRequests})`);
   }
 
   const seen = new Set<number>();

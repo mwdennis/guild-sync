@@ -7,7 +7,7 @@ import type { LinkRow } from '../db.js';
 export const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-const CLASS_COLORS: Record<string, string> = {
+export const CLASS_COLORS: Record<string, string> = {
   'Death Knight': '#C41E3A', 'Demon Hunter': '#A330C9', Druid: '#FF7C0A', Evoker: '#33937F', Hunter: '#AAD372',
   Mage: '#3FC7EB', Monk: '#00FF98', Paladin: '#F48CBA', Priest: '#FFFFFF', Rogue: '#FFF468', Shaman: '#0070DD',
   Warlock: '#8788EE', Warrior: '#C69B6D',
@@ -38,7 +38,18 @@ const SAFETY_FOOTER = `<footer class="safety">
   </ul>
 </footer>`;
 
-function layout(title: string, body: string): string {
+export interface LayoutOptions {
+  /** Line under the guild name. */
+  sub?: string;
+  /** Wider page, for tables. */
+  wide?: boolean;
+  /** Extra CSS for this page. */
+  css?: string;
+  /** Show the "is linking safe" notes (on by default). */
+  safety?: boolean;
+}
+
+export function layout(title: string, body: string, opts: LayoutOptions = {}): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -98,16 +109,18 @@ function layout(title: string, body: string): string {
   footer.safety ul { margin: 4px 0 0; padding-left: 20px; }
   footer.safety li { margin: 2px 0; }
   footer.safety a { color: var(--gold); }
-</style>
+  main.wide { max-width: 1040px; }
+${opts.css ?? ''}</style>
 </head>
 ${(() => {
   const art = backgroundUrl();
-  return art ? `<body class="art" style="--art:url('${art}')"><main>` : '<body><main>';
+  const main = opts.wide ? '<main class="wide">' : '<main>';
+  return art ? `<body class="art" style="--art:url('${art}')">${main}` : `<body>${main}`;
 })()}
 <header class="top">
   <div>
     <h1>${esc(config.guild.name)}</h1>
-    <p class="sub">Link your WoW: Forever character to get your guild roles on Discord.</p>
+    <p class="sub">${esc(opts.sub ?? 'Link your WoW: Forever character to get your guild roles on Discord.')}</p>
   </div>
   ${
     hasOfficialCrest()
@@ -116,7 +129,7 @@ ${(() => {
   }
 </header>
 ${body}
-${SAFETY_FOOTER}
+${opts.safety === false ? '' : SAFETY_FOOTER}
 </main></body></html>`;
 }
 
@@ -175,6 +188,12 @@ export function homePage(opts: {
     discordName ? `<a class="btn btn-bnet" href="/auth/bnet">${link ? 'Change character' : 'Connect Battle.net'}</a>` : `<span class="muted">Sign in with Discord first</span>`
   }</div>`;
 
+  // Guild members only; everyone else doesn't see that it exists.
+  const bankStep =
+    config.bank.enabled && link?.status === 'member'
+      ? `<div class="card"><div class="step"><div><b>Guild bank</b><span class="muted">See what's in the bank, request items and read the audit log.</span></div><a class="btn btn-gold" href="/bank">Open guild bank</a></div></div>`
+      : '';
+
   const current = link
     ? `<div class="card"><b>Linked character</b>
         <p style="margin:6px 0 0"><span class="name" style="color:${CLASS_COLORS[link.class_name ?? ''] ?? 'inherit'};font-weight:700">${esc(link.character_name)}</span>
@@ -193,6 +212,7 @@ export function homePage(opts: {
      ${current}
      <div class="card">${discordStep}</div>
      <div class="card">${bnetStep}</div>
+     ${bankStep}
      ${memberList ? memberListCard(memberList) : ''}`,
   );
 }
