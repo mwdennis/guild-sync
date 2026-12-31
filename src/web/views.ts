@@ -202,6 +202,8 @@ export function homePage(opts: {
     discordName ? `<a class="btn btn-bnet" href="/auth/bnet">${link ? 'Change character' : 'Connect Battle.net'}</a>` : `<span class="muted">Sign in with Discord first</span>`
   }</div>`;
 
+  const discordGameStep = `<div class="step"><div><b>3. Connect Discord in game</b><span class="muted">Link Discord in WoW's options so guild chat and the guild Discord share messages.</span></div><a class="btn btn-discord" href="/discord-in-game">Show me how</a></div>`;
+
   // Guild members only; everyone else doesn't see that it exists.
   const bankStep =
     config.bank.enabled && link?.status === 'member'
@@ -226,6 +228,7 @@ export function homePage(opts: {
      ${current}
      <div class="card">${discordStep}</div>
      <div class="card">${bnetStep}</div>
+     <div class="card">${discordGameStep}</div>
      ${bankStep}
      ${
        canSeeMembers
