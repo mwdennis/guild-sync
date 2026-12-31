@@ -4,6 +4,7 @@ import type { Session } from '../web/server.js';
 import { devicesOf, newPairingCode, removeDevice } from './api.js';
 import { allTabs, audit, db, stock, type AuditRow, type ItemRow } from './db.js';
 import { discord, isBankOfficer, notify } from './hooks.js';
+import { guidePage } from './guide.js';
 import { iconFile } from './icons.js';
 import {
   BankError, cancel, cart, claim, clean, completeManually, createRequest, decline, getRequest, release, requestsFor, requestsWith, setCart,
@@ -150,6 +151,7 @@ export function bankPages({ sess, checkCsrf, refreshIfStale }: Helpers): Router 
     officerPage(v, {
       open: requestsWith('open'), claimed: requestsWith('claimed'), tabs: allTabs(), devices: devicesOf(v.discordId), code,
     });
+  r.get('/officer/guide', page((_req, res, v) => void res.send(guidePage(v))));
   r.get('/officer', page((_req, res, v) => void res.send(officerView(v))));
   const act = (fn: (n: number, v: Viewer, reason: unknown) => void, done: string) =>
     action('/bank/officer', (req, v) => {

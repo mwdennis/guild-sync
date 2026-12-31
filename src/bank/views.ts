@@ -103,7 +103,7 @@ const hidden = (v: Viewer, extra: Record<string, string> = {}) =>
   Object.entries({ csrf: v.csrf, ...extra }).map(([k, x]) => `<input type="hidden" name="${k}" value="${esc(x)}">`).join('');
 
 type Tab = 'items' | 'cart' | 'requests' | 'log' | 'officer';
-function shell(v: Viewer, here: Tab, title: string, body: string): string {
+export function shell(v: Viewer, here: Tab, title: string, body: string, css = ''): string {
   const link = (id: Tab, href: string, label: string, n = 0) =>
     `<a href="${href}"${here === id ? ' aria-current="page"' : ''}>${label}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   return layout(
@@ -115,7 +115,7 @@ function shell(v: Viewer, here: Tab, title: string, body: string): string {
     </nav>
     ${v.flash ? `<div class="alert${v.flash.ok ? ' ok' : ''}" role="status">${esc(v.flash.text)}</div>` : ''}
     ${body}${SCRIPT}`,
-    { wide: true, css: CSS, safety: false, sub: 'Guild bank' },
+    { wide: true, css: CSS + css, safety: false, sub: 'Guild bank' },
   );
 }
 
@@ -277,6 +277,7 @@ export function officerPage(v: Viewer, d: { open: Request[]; claimed: Request[];
     : `<form method="post" action="/bank/officer/pair" class="row">${hidden(v)}<button class="btn btn-gold btn-sm">Get a code for this PC</button></form>`;
 
   return shell(v, 'officer', 'Officers', `
+    <div class="step" style="margin-bottom:16px"><span class="muted">New to this? The guide shows each step, from claiming to delivery.</span><a class="btn btn-ghost btn-sm" href="/bank/officer/guide">How to deliver a request</a></div>
     ${requests || '<div class="card empty"><b>No requests waiting</b>New ones are sent to every officer on Discord.</div>'}
     <h2>Setup</h2>
     <div class="card"><h2>Tabs members can see</h2>
