@@ -2,7 +2,8 @@
  * "How to deliver a request", for officers. The pictures are drawn with HTML so they stay sharp and
  * need no image files. Keep their wording in step with bot/bank.ts and the addon's UI.lua.
  */
-import { DOWNLOADS, shell, type Viewer } from './views.js';
+import { DOWNLOADS } from './releases.js';
+import { shell, type Viewer } from './views.js';
 
 const CSS = `
   .guide .title { font-size:1.5rem; margin:20px 0 4px; }
@@ -101,5 +102,12 @@ export function guidePage(v: Viewer): string {
       <dt>I'd rather move the items by hand</dt>
       <dd>That works too. The addon notices what you withdraw, mail and trade, with or without its buttons.</dd>
     </dl></div>
+
+    <h2 id="update">Updating to a new version</h2>
+    <div class="card"><ol class="setup">
+      <li>The bot messages you when there's a new version. Get both files from the <a href="${DOWNLOADS}" target="_blank" rel="noopener">download page</a>.</li>
+      <li><b>Addon:</b> delete the old <code>GuildBankSync</code> folder in <code>AddOns</code>, unzip the new one in its place, then type <code>/reload</code>.</li>
+      <li><b>App:</b> right-click its icon next to the clock and choose <b>Quit</b>. Replace <code>GuildBankSync.exe</code>, then run it again. It stays connected.</li>
+    </ol></div>
   </div>`, CSS);
 }

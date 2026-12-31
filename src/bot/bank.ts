@@ -109,6 +109,30 @@ async function requestChanged(id: number): Promise<void> {
   }
 }
 
+async function newRelease(release: { tag: string; url: string; notes: string }, sending: () => void): Promise<void> {
+  const to = await officers();
+  if (!to.size) throw new Error('nobody has an officer role to message');
+  const embed = new EmbedBuilder()
+    .setColor(COLORS.open)
+    .setTitle(`Guild Bank Sync ${release.tag} is out`)
+    .setDescription(release.notes || 'A new version of the officer addon and app is ready to download.');
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setURL(release.url).setLabel('Download').setStyle(ButtonStyle.Link),
+    new ButtonBuilder().setURL(`${env.baseUrl}/bank/officer/guide#update`).setLabel('How to update').setStyle(ButtonStyle.Link),
+  );
+  sending();
+  let sent = 0;
+  for (const m of to.values()) {
+    try {
+      await m.send({ embeds: [embed], components: [row], allowedMentions: { parse: [] } });
+      sent++;
+    } catch (err) {
+      console.warn(`[bank] Could not message officer ${m.user.username}:`, (err as Error).message);
+    }
+  }
+  console.log(`[bank] ${release.tag}: messaged ${sent} of ${to.size} officers`);
+}
+
 async function onButton(i: ButtonInteraction | ModalSubmitInteraction): Promise<void> {
   const [, what, rawId] = i.customId.split(':');
   const id = Number(rawId);
@@ -144,7 +168,7 @@ async function onButton(i: ButtonInteraction | ModalSubmitInteraction): Promise<
 
 export function registerBank(): void {
   if (!config.bank.enabled) return;
-  Object.assign(discord, { isOfficer, requestCreated, requestChanged });
+  Object.assign(discord, { isOfficer, requestCreated, requestChanged, newRelease });
   client.on(Events.InteractionCreate, async (i) => {
     if (!(i.isButton() || i.isModalSubmit()) || !i.customId.startsWith('bank:')) return;
     try {

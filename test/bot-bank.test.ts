@@ -76,3 +76,37 @@ test('officers are messaged, and buttons work for officers only', async () => {
   assert.match(await press('olga', 'bank:declined:8', 'Saving these for the raid'), /declined/);
   assert.equal(getRequest(8)!.reason, 'Saving these for the raid');
 });
+
+test('a new release is messaged once, when its files are ready, and never the ones already out', async () => {
+  const { checkReleases, tidyNotes } = await import('../src/bank/releases.js');
+  const files = [{ name: 'GuildBankSync-addon.zip' }, { name: 'GuildBankSync.exe' }];
+  const rel = (n: number, over = {}) => ({ tag_name: `v0.1.${n}`, body: '', draft: false, published_at: `2027-01-0${n}T00:00:00Z`, assets: files, ...over });
+  let list = [rel(1)];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => Response.json(list)) as typeof fetch;
+  try {
+    inbox.clear();
+    assert.equal(await checkReleases(), null, 'already out at first start');
+    list = [rel(2, { assets: [] }), ...list];
+    assert.equal(await checkReleases(), null, 'files not attached yet');
+    list[0] = rel(2, { body: "## What's Changed\r\n* Add popup by @someone in https://github.com/a/b/pull/3\r\n\r\n**Full Changelog**: https://github.com/a/b" });
+    const guilds = client.guilds.fetch;
+    Object.assign(client.guilds, { fetch: async () => { throw new Error('Discord is down'); } });
+    await assert.rejects(checkReleases());
+    Object.assign(client.guilds, { fetch: guilds });
+    assert.equal(await checkReleases(), 'v0.1.2', 'tries again after an outage');
+    assert.deepEqual([...inbox.keys()].sort(), ['olga', 'otto']);
+    const message = inbox.get('otto') as unknown as { embeds: Array<{ title: string; description: string }>; components: Array<{ components: Array<{ url: string }> }> };
+    assert.equal(message.embeds[0].title, 'Guild Bank Sync v0.1.2 is out');
+    assert.equal(message.embeds[0].description, '* Add popup');
+    assert.equal(message.components[0].components[0].url, 'https://github.com/mwdennis/guild-bank/releases/tag/v0.1.2');
+    inbox.clear();
+    assert.equal(await checkReleases(), null, 'only once');
+    list = [rel(4), rel(3), ...list];
+    assert.equal(await checkReleases(), 'v0.1.4', 'newest only');
+    assert.equal(await checkReleases(), null);
+    assert.equal(tidyNotes('### Fixes\n- one'), '**Fixes**\n- one');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

@@ -1,5 +1,6 @@
 import { config, env } from './config.js';
 import { client, startBot } from './bot/client.js';
+import { startReleaseCheck } from './bank/releases.js';
 import { registerBank } from './bot/bank.js';
 import { commandDefinitions, registerHandlers } from './bot/commands.js';
 import { prepareBackground } from './background.js';
@@ -20,6 +21,7 @@ console.log(`[bot] Registered ${commandDefinitions.length} slash commands`);
 createServer().listen(env.port, () => console.log(`[web] Listening on :${env.port} (${env.baseUrl})`));
 
 startScheduler();
+startReleaseCheck();
 void resyncAll().catch((e) => console.error('[sync] initial resync failed', e));
 
 const shutdown = () => {
