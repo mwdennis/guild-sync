@@ -81,6 +81,8 @@ export function layout(title: string, body: string, opts: LayoutOptions = {}): s
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
   .step { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
   .step b { display:block; }
+  .step > div { flex: 1 1 260px; min-width: 0; }
+  .step > .btn, .step > .done, .step > span.muted { flex: none; }
   .muted { color: var(--muted); font-size: .92rem; }
   .table-wrap { overflow-x:auto; margin-top:12px; }
   table.members { width:100%; border-collapse:collapse; font-size:.92rem; }
