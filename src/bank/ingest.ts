@@ -8,7 +8,7 @@
 import { config, slugify } from '../config.js';
 import { audit, db, nowSec, type AuditRow } from './db.js';
 import { discord, notify } from './hooks.js';
-import { clean, getRequest } from './requests.js';
+import { clean, getRequest, requestsWith } from './requests.js';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
@@ -100,6 +100,19 @@ function allocations(e: Obj, count: number): Array<{ id: number; n: number }> {
   return out;
 }
 
+/**
+ * The addon only learns about a request at a /reload, so an officer who claims one and goes straight
+ * to the bank leaves events that name no request. This adds matches for whatever the addon left
+ * over: unfinished requests claimed by this officer, made before the event, oldest first.
+ */
+function withMissed(given: Array<{ id: number; n: number }>, count: number, key: string, at: number, who: Uploader): Array<{ id: number; n: number }> {
+  const left = count - given.reduce((sum, g) => sum + g.n, 0);
+  const missed = requestsWith('claimed').filter(
+    (r) => r.claimed_by === who.discordId && r.created_at <= at && !given.some((g) => g.id === r.id) && r.items.some((i) => i.key === key),
+  );
+  return [...given, ...missed.map((r) => ({ id: r.id, n: left }))];
+}
+
 function storeEvent(e: Obj, who: Uploader, touched: Set<number>): void {
   const key = itemKey(e.key);
   const count = int(e.count, 1, 100_000);
@@ -112,13 +125,14 @@ function storeEvent(e: Obj, who: Uploader, touched: Set<number>): void {
   const credited: Array<{ id: number; n: number }> = [];
 
   if (delivery || e.type === 'withdraw') {
-    for (const a of allocations(e, count)) {
+    let left = count;
+    for (const a of withMissed(allocations(e, count), count, key, at, who)) {
       const r = getRequest(a.id);
       const item = r?.items.find((i) => i.key === key);
       // Only unfinished requests for this item, and only when it went to the person who asked.
       if (!r || !item || (r.status !== 'open' && r.status !== 'claimed')) continue;
       if (delivery && normalName(r.character_name) !== normalName(recipient!)) continue;
-      const n = Math.min(a.n, item.qty - (delivery ? item.delivered : item.pulled));
+      const n = Math.min(a.n, left, item.qty - (delivery ? item.delivered : item.pulled));
       if (n <= 0) continue;
       if (delivery) {
         db.prepare(
@@ -127,6 +141,7 @@ function storeEvent(e: Obj, who: Uploader, touched: Set<number>): void {
       } else {
         db.prepare('UPDATE bank_request_items SET pulled = pulled + ? WHERE request_id = ? AND item_key = ?').run(n, a.id, key);
       }
+      left -= n;
       credited.push({ id: a.id, n });
       touched.add(a.id);
     }

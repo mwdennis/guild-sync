@@ -131,6 +131,28 @@ test('full flow: withdraw, mail part, trade the rest, completed', () => {
   assert.equal(count(`bank_audit WHERE type IN ('withdraw','mailed','traded','completed')`), 4);
 });
 
+test('claimed without a /reload: the site links the withdrawal and mail to the request itself', () => {
+  stocked();
+  const id = request(10);
+  const second = request(5);
+  req.claim(id, officer);
+  req.claim(second, officer2); // another officer's request is never touched
+  const ev = (seq: number, o: object) => ({ seq, at: now(), guild: GUILD, char: officer.name, key: POTION, alloc: {}, ...o });
+  upload({ events: [ev(1, { type: 'withdraw', tab: 1, count: 20 }), ev(2, { type: 'mail', to: 'Some One', count: 10 })] });
+  assert.deepEqual([req.getRequest(id)!.status, req.getRequest(id)!.items[0].pulled, req.getRequest(id)!.items[0].delivered], ['claimed', 10, 0]);
+  upload({ events: [ev(3, { type: 'mail', to: 'Meg Ember', count: 10 })] });
+  assert.equal(req.getRequest(id)!.status, 'completed');
+  assert.equal(req.getRequest(second)!.items[0].pulled, 0);
+});
+
+test('items handed over before a request was made do not count towards it', () => {
+  stocked();
+  const id = request(10);
+  req.claim(id, officer);
+  upload({ events: [{ seq: 1, at: now() - 600, guild: GUILD, char: officer.name, type: 'mail', key: POTION, count: 10, to: 'Meg Ember' }] });
+  assert.equal(req.getRequest(id)!.status, 'claimed');
+});
+
 test('handing items to someone else does not complete the request', () => {
   stocked();
   const id = request(10);
