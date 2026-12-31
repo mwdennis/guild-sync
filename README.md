@@ -50,6 +50,7 @@ Bank contents come from the game through the officers' addon and Windows app, wh
 
 - The Guild Master can always use the Officers page, but only gets Discord messages if they hold one of the `officerRoleIds` roles.
 - The audit log combines what the addon saw first-hand with the game's own bank log, so it also covers people without the addon. The in-game log only gives times to the hour, and only keeps the latest entries of each tab, so open the bank regularly.
+- The site checks GitHub every hour for new `guild-bank` releases, and the bot messages each one to the officers once its files are attached.
 - Item icons are fetched from Blizzard once each and kept in the data folder (`/data/icons/`).
 
 ### Page background

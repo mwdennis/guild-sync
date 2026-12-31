@@ -11,6 +11,11 @@ export const discord = {
   requestCreated: async (_requestId: number): Promise<void> => undefined,
   /** A request was claimed, released, declined, cancelled or completed: refresh those messages. */
   requestChanged: async (_requestId: number): Promise<void> => undefined,
+  /**
+   * A new addon and app version is out: message the officers. Calls `sending` once Discord is
+   * reachable, just before the first message, so an outage means "try again" and never "send twice".
+   */
+  newRelease: async (_release: { tag: string; url: string; notes: string }, _sending: () => void): Promise<void> => undefined,
 };
 
 /** May this linked member use the officer features? The Guild Master always can, even without the Discord role. */

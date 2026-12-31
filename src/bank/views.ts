@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { CLASS_COLORS, esc, layout } from '../web/views.js';
 import type { Device } from './api.js';
 import type { AuditRow, Request, RequestStatus, StockRow, TabRow } from './db.js';
+import { DOWNLOADS } from './releases.js';
 import { holding, type CartItem } from './requests.js';
 
 export interface Viewer {
@@ -16,9 +17,6 @@ export interface Viewer {
 }
 
 export type LogEntry = AuditRow & { item_name: string | null; item_quality: number | null; item_id: number | null };
-
-/** Where officers download the addon and Windows app. The full list, because "latest" skips pre-releases. */
-export const DOWNLOADS = 'https://github.com/mwdennis/guild-bank/releases';
 
 const QUALITY = ['#9d9d9d', '#ffffff', '#1eff00', '#3f8fe8', '#b565f0', '#ff8000', '#e6cc80', '#00ccff'];
 
