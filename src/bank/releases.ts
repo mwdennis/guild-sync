@@ -9,8 +9,9 @@ export const DOWNLOADS = `https://github.com/${REPO}/releases`;
 const CHECK_MS = 60 * 60_000;
 /** Attached by the release build a few minutes after publishing. Nothing is announced before then. */
 const ADDON_FILE = 'GuildBankSync-addon.zip';
-const APP_FILE = 'GuildBankSync.exe';
-const FILES = [ADDON_FILE, APP_FILE];
+/** The installer. Versions up to 0.1.2 had the bare .exe instead. */
+const APP_FILES = ['GuildBankSync-Setup.exe', 'GuildBankSync.exe'];
+const has = (r: { assets: Array<{ name: string }> }, file: string) => r.assets.some((a) => a.name === file);
 
 db.exec(`
   -- Versions already announced, or already out when this was first switched on ('' marks that first check).
@@ -67,7 +68,7 @@ export async function checkReleases(): Promise<string | null> {
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
   const all = (await res.json()) as Array<{ tag_name: string; body?: string | null; draft: boolean; published_at: string | null; assets: Array<{ name: string }> }>;
   const ready = all
-    .filter((r) => !r.draft && FILES.every((f) => r.assets.some((a) => a.name === f)))
+    .filter((r) => !r.draft && has(r, ADDON_FILE) && APP_FILES.some((f) => has(r, f)))
     .sort((a, b) => Date.parse(b.published_at ?? '') - Date.parse(a.published_at ?? ''));
 
   const seen = new Set((db.prepare('SELECT tag FROM bank_releases').all() as Array<{ tag: string }>).map((r) => r.tag));
@@ -97,7 +98,7 @@ export async function checkReleases(): Promise<string | null> {
       notes: tidyNotes(body ?? ''),
       since: changed && previous,
       addonUrl: !changed || changed.addon ? file(ADDON_FILE) : null,
-      appUrl: !changed || changed.app ? file(APP_FILE) : null,
+      appUrl: !changed || changed.app ? file(APP_FILES.find((f) => has(fresh[0], f))!) : null,
     },
     done,
   );

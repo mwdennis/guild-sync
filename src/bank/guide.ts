@@ -56,9 +56,8 @@ export function guidePage(v: Viewer): string {
     <div class="card"><ol class="setup">
       <li>Download the addon and the app from the <a href="${DOWNLOADS}" target="_blank" rel="noopener">download page</a>. The newest version is at the top.</li>
       <li>Unzip the addon into <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>, then restart the game.</li>
-      <li>Run <code>GuildBankSync.exe</code>. Windows may warn you because the app isn't signed: choose <b>More info</b>, then <b>Run anyway</b>.</li>
+      <li>Run <code>GuildBankSync-Setup.exe</code> to install the app. Windows may warn you because the app isn't signed: choose <b>More info</b>, then <b>Run anyway</b>. Leave <b>Start with Windows</b> ticked, so it's always running when you play.</li>
       <li>Press <b>Get a code for this PC</b> under <a href="/bank/officer#pc">Your PCs</a> on the Officers page, type the code into the app, and press <b>Connect</b>.</li>
-      <li>Tick <b>Start with Windows</b>, so it's always running when you play.</li>
     </ol></div>
 
     <h2>Delivering a request</h2>
@@ -103,11 +102,12 @@ export function guidePage(v: Viewer): string {
       <dd>That works too. The addon notices what you withdraw, mail and trade, with or without its buttons.</dd>
     </dl></div>
 
-    <h2 id="update">Updating to a new version</h2>
+    <h2 id="update">Updating or removing it</h2>
     <div class="card"><ol class="setup">
       <li>The bot messages you when there's a new version, and says whether you need the addon, the app or both. Older versions are on the <a href="${DOWNLOADS}" target="_blank" rel="noopener">download page</a>.</li>
       <li><b>Addon:</b> delete the old <code>GuildBankSync</code> folder in <code>AddOns</code>, unzip the new one in its place, then restart the game. A <code>/reload</code> isn't always enough, because the game only finds new files when it starts.</li>
-      <li><b>App:</b> right-click its icon next to the clock and choose <b>Quit</b>. Replace <code>GuildBankSync.exe</code>, then run it again. It stays connected.</li>
+      <li><b>App:</b> run the new <code>GuildBankSync-Setup.exe</code>. It replaces the old version and stays connected. If you had a version without an installer, delete the old <code>GuildBankSync.exe</code> afterwards.</li>
+      <li><b>Removing it:</b> uninstall Guild Bank Sync in Windows under <b>Settings → Apps</b>, then delete the <code>GuildBankSync</code> folder in <code>AddOns</code>.</li>
     </ol></div>
   </div>`, CSS);
 }

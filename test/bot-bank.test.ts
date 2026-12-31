@@ -79,7 +79,8 @@ test('officers are messaged, and buttons work for officers only', async () => {
 
 test('a new release is messaged once, when its files are ready, and never the ones already out', async () => {
   const { checkReleases, tidyNotes } = await import('../src/bank/releases.js');
-  const files = [{ name: 'GuildBankSync-addon.zip' }, { name: 'GuildBankSync.exe' }];
+  const files = [{ name: 'GuildBankSync-addon.zip' }, { name: 'GuildBankSync.exe' }]; // up to 0.1.2
+  const withSetup = [{ name: 'GuildBankSync-addon.zip' }, { name: 'GuildBankSync-Setup.exe' }];
   const rel = (n: number, over = {}) => ({ tag_name: `v0.1.${n}`, body: '', draft: false, published_at: `2027-01-0${n}T00:00:00Z`, assets: files, ...over });
   let list = [rel(1)];
   const realFetch = globalThis.fetch;
@@ -120,8 +121,9 @@ test('a new release is messaged once, when its files are ready, and never the on
     assert.equal(await checkReleases(), null);
 
     changed = ['app/Syncer.cs', 'GuildBankSync/Core.lua'];
-    list = [rel(5), ...list];
+    list = [rel(5, { assets: withSetup }), ...list];
     assert.equal(await checkReleases(), 'v0.1.5');
+    assert.match(dm().components[0].components[1].url, /v0\.1\.5\/GuildBankSync-Setup\.exe$/);
     assert.deepEqual(buttons(), ['Download addon', 'Download app', 'How to update']);
 
     inbox.clear();
