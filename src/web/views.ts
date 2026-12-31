@@ -191,7 +191,7 @@ export function homePage(opts: {
   // Guild members only; everyone else doesn't see that it exists.
   const bankStep =
     config.bank.enabled && link?.status === 'member'
-      ? `<div class="card"><div class="step"><div><b>3. Guild bank</b><span class="muted">See what's in the bank, request items and read the audit log.</span></div><a class="btn btn-gold" href="/bank">Open guild bank</a></div></div>`
+      ? `<div class="card"><div class="step"><div><b>Guild bank</b><span class="muted">See what's in the bank, request items and read the audit log.</span></div><a class="btn btn-gold" href="/bank">Open guild bank</a></div></div>`
       : '';
 
   const current = link
