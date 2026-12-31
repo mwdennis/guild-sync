@@ -17,6 +17,9 @@ export interface Viewer {
 
 export type LogEntry = AuditRow & { item_name: string | null; item_quality: number | null; item_id: number | null };
 
+/** Where officers download the addon and Windows app. The full list, because "latest" skips pre-releases. */
+const DOWNLOADS = 'https://github.com/mwdennis/guild-bank/releases';
+
 const QUALITY = ['#9d9d9d', '#ffffff', '#1eff00', '#3f8fe8', '#b565f0', '#ff8000', '#e6cc80', '#00ccff'];
 
 const CSS = `
@@ -279,7 +282,8 @@ export function officerPage(v: Viewer, d: { open: Request[]; claimed: Request[];
     <div class="card"><h2>Tabs members can see</h2>
       <p class="muted" style="margin:-4px 0 8px">Members can browse and request from ticked tabs only. Anything taken from or put into other tabs is left out of their audit log.</p>${tabs}</div>
     <div class="card" id="pc"><h2>Your PCs</h2>
-      <p class="muted" style="margin:-4px 0 8px">The Guild Bank Sync app sends what the addon records in game to this site.</p>
+      <p class="muted" style="margin:-4px 0 8px">The Guild Bank Sync app sends what the addon records in game to this site. You need both the addon and the app, and the newest version is at the top of the download page.</p>
+      <div class="row" style="margin:12px 0"><a class="btn btn-ghost btn-sm" href="${DOWNLOADS}" target="_blank" rel="noopener">Download the addon and app</a></div>
       ${d.devices.map((x) => `<div class="step" style="padding:6px 0"><span>${esc(x.name)} <span class="muted">· ${x.last_seen ? `last seen ${time(x.last_seen)}` : 'never synced'}</span></span>
         <form method="post" action="/bank/officer/devices/${x.id}/remove">${hidden(v)}<button class="btn-text">Disconnect</button></form></div>`).join('')}
       ${code}</div>`);

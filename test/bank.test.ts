@@ -219,7 +219,8 @@ test('only confirmed members get in, and only officers see the officer page', as
   assert.ok((await (await get('/', '1')).text()).includes('Open guild bank'));
   assert.equal((await get('/bank', '1')).status, 200);
   assert.equal((await get('/bank/officer', '1')).status, 302);
-  assert.equal((await get('/bank/officer', '2')).status, 200);
+  const officerHtml = await (await get('/bank/officer', '2')).text();
+  assert.ok(officerHtml.includes('href="https://github.com/mwdennis/guild-bank/releases"'));
   await post('/bank/officer/tabs', '1', { tab: '2' });
   assert.equal(count('bank_tabs WHERE visible = 1 AND idx = 2'), 0);
 });
