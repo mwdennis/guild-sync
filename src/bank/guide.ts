@@ -106,7 +106,7 @@ export function guidePage(v: Viewer): string {
     <h2 id="update">Updating to a new version</h2>
     <div class="card"><ol class="setup">
       <li>The bot messages you when there's a new version, and says whether you need the addon, the app or both. Older versions are on the <a href="${DOWNLOADS}" target="_blank" rel="noopener">download page</a>.</li>
-      <li><b>Addon:</b> delete the old <code>GuildBankSync</code> folder in <code>AddOns</code>, unzip the new one in its place, then type <code>/reload</code>.</li>
+      <li><b>Addon:</b> delete the old <code>GuildBankSync</code> folder in <code>AddOns</code>, unzip the new one in its place, then restart the game. A <code>/reload</code> isn't always enough, because the game only finds new files when it starts.</li>
       <li><b>App:</b> right-click its icon next to the clock and choose <b>Quit</b>. Replace <code>GuildBankSync.exe</code>, then run it again. It stays connected.</li>
     </ol></div>
   </div>`, CSS);
