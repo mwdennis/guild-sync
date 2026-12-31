@@ -2,7 +2,7 @@
  * "How to deliver a request", for officers. The pictures are drawn with HTML so they stay sharp and
  * need no image files. Keep their wording in step with bot/bank.ts and the addon's UI.lua.
  */
-import { shell, type Viewer } from './views.js';
+import { DOWNLOADS, shell, type Viewer } from './views.js';
 
 const CSS = `
   .guide .title { font-size:1.5rem; margin:20px 0 4px; }
@@ -51,6 +51,16 @@ export function guidePage(v: Viewer): string {
     <p><a class="btn btn-ghost btn-sm" href="/bank/officer">Back to requests</a></p>
     <h2 class="title">How to deliver a request</h2>
     <p class="lead">From a member's request to items in their mailbox. The pictures are drawings, so the real thing will look slightly different.</p>
+    <h2>First time? Set up your PC</h2>
+    <div class="card"><ol class="setup">
+      <li>Download the addon and the app from the <a href="${DOWNLOADS}" target="_blank" rel="noopener">download page</a>. The newest version is at the top.</li>
+      <li>Unzip the addon into <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>, then restart the game.</li>
+      <li>Run <code>GuildBankSync.exe</code>. Windows may warn you because the app isn't signed: choose <b>More info</b>, then <b>Run anyway</b>.</li>
+      <li>Press <b>Get a code for this PC</b> under <a href="/bank/officer#pc">Your PCs</a> on the Officers page, type the code into the app, and press <b>Connect</b>.</li>
+      <li>Tick <b>Start with Windows</b>, so it's always running when you play.</li>
+    </ol></div>
+
+    <h2>Delivering a request</h2>
     <ol class="steps">
       ${step('Claim the request',
         `<p>The bot messages you on Discord when a member asks for something. Press <b>Claim</b>, and the other officers see that it's yours.</p>
@@ -91,14 +101,5 @@ export function guidePage(v: Viewer): string {
       <dt>I'd rather move the items by hand</dt>
       <dd>That works too. The addon notices what you withdraw, mail and trade, with or without its buttons.</dd>
     </dl></div>
-
-    <h2>First time? Set up your PC</h2>
-    <div class="card"><ol class="setup">
-      <li>Download the addon and the app from <a href="/bank/officer#pc">Your PCs</a> on the Officers page.</li>
-      <li>Unzip the addon into <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>, then restart the game.</li>
-      <li>Run <code>GuildBankSync.exe</code>. Windows may warn you because the app isn't signed: choose <b>More info</b>, then <b>Run anyway</b>.</li>
-      <li>Press <b>Get a code for this PC</b> under Your PCs, type the code into the app, and press <b>Connect</b>.</li>
-      <li>Tick <b>Start with Windows</b>, so it's always running when you play.</li>
-    </ol></div>
   </div>`, CSS);
 }
