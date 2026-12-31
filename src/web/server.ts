@@ -12,6 +12,7 @@ import { sendBackground } from '../background.js';
 import { crestSvg } from '../crest.js';
 import { bankApi } from '../bank/api.js';
 import { bankPages } from '../bank/routes.js';
+import { discordGuidePage } from './discordGuide.js';
 import { charactersPage, homePage, membersPage, resultPage, type MemberListRow } from './views.js';
 
 export interface Session {
@@ -111,6 +112,9 @@ export function createServer(): express.Express {
   );
 
   app.get('/healthz', (_req, res) => res.send('ok'));
+
+  // How to link Discord in WoW's own options (public guide).
+  app.get('/discord-in-game', (_req, res) => res.send(discordGuidePage()));
 
   app.get('/', async (req, res) => {
     const s = sess(req);
