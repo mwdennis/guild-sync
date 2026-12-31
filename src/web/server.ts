@@ -10,15 +10,19 @@ import { discordNames } from '../bot/client.js';
 import { linkCharacter, resyncOne, unlink } from '../sync.js';
 import { sendBackground } from '../background.js';
 import { crestSvg } from '../crest.js';
+import { bankApi } from '../bank/api.js';
+import { bankPages } from '../bank/routes.js';
 import { charactersPage, homePage, resultPage, type MemberListRow } from './views.js';
 
-interface Session {
+export interface Session {
   csrf?: string;
   state?: string;
   discordId?: string;
   discordName?: string;
   pickToken?: string;
   error?: string;
+  /** One-time message shown on the next guild bank page. */
+  flash?: { ok: boolean; text: string };
 }
 
 /** Character lists from Battle.net, held server-side for 15 minutes while the user picks one. */
@@ -93,6 +97,7 @@ export function createServer(): express.Express {
       .set('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'")
       .send(svg);
   });
+  if (config.bank.enabled) app.use('/api/bank', bankApi()); // token sign-in, so before the session cookie
   app.use(express.urlencoded({ extended: false }));
   app.use(
     cookieSession({
@@ -237,6 +242,8 @@ export function createServer(): express.Express {
     await unlink(s.discordId).catch((e) => console.error('[web] unlink failed', e));
     res.redirect('/');
   });
+
+  if (config.bank.enabled) app.use('/bank', bankPages({ sess, checkCsrf, refreshIfStale }));
 
   app.get('/logout', (req, res) => {
     req.session = null;

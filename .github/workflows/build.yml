@@ -32,5 +32,8 @@ jobs:
       - name: Type-check and compile
         run: npm run build
 
+      - name: Run tests
+        run: npm test
+
       - name: Build Docker image
         run: docker build -t guild-sync:ci .
